@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Xuan paper inner tile -->
+    <path
+        android:fillColor="#FAF6EE"
+        android:pathData="M26,26h56v56h-56z" />
+    <!-- Outer Mi-zi-ge frame -->
+    <path
+        android:strokeColor="#B93B3B"
+        android:strokeWidth="2.4"
+        android:fillColor="#00000000"
+        android:pathData="M29,29h50v50h-50z" />
+    <!-- Cross lines -->
+    <path
+        android:strokeColor="#D48484"
+        android:strokeWidth="1.2"
+        android:pathData="M54,29 L54,79 M29,54 L79,54" />
+    <!-- Diagonal lines -->
+    <path
+        android:strokeColor="#DFAAAA"
+        android:strokeWidth="1.0"
+        android:pathData="M29,29 L79,79 M79,29 L29,79" />
+    <!-- Stylized calligraphy brush stroke (米 / 永 inspired) -->
+    <path
+        android:strokeColor="#1D1A16"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M54,35 L54,72 M37,54 L71,54 M41,41 L48,48 M67,41 L60,48 M54,54 L39,69 M54,54 L69,69" />
+</vector>
