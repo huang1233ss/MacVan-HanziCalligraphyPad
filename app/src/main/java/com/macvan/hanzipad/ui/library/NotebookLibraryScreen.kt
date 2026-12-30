@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,11 +31,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.PushPin
@@ -92,44 +88,36 @@ import com.macvan.hanzipad.model.NotebookPalette
 import com.macvan.hanzipad.model.PageDocument
 import com.macvan.hanzipad.model.PaperTheme
 import com.macvan.hanzipad.ui.components.BambooMoonArtwork
-import com.macvan.hanzipad.ui.components.CornerOrnamentOverlay
-import com.macvan.hanzipad.ui.components.ScholarSealBadge
+import com.macvan.hanzipad.ui.i18n.LocalUiStrings
 import com.macvan.hanzipad.ui.theme.LocalCulturalPalette
 import com.macvan.hanzipad.util.FontRegistry
 import com.macvan.hanzipad.util.PageExporter
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.UUID
 
-private data class DailyCalligraphyQuote(
+private data class DailyQuote(
     val chinese: String,
+    val sourceZh: String,
     val practiceLines: String,
-    val source: String,
-    val meaningVi: String,
     val font: CalligraphyFont
 )
 
 private val dailyQuotes = listOf(
-    DailyCalligraphyQuote(
+    DailyQuote(
         chinese = "宁静致远，淡泊明志。",
+        sourceZh = "诸葛亮《诫子书》",
         practiceLines = "宁静致远\n淡泊明志\n厚德载物\n上善若水",
-        source = "Gia Cát Lượng · 《Giới Tử Thư》",
-        meaningVi = "Tâm tĩnh lặng mới đi được xa, sống thanh đạm mới tỏ rõ chí hướng.",
         font = CalligraphyFont.WENKAI_KAITI
     ),
-    DailyCalligraphyQuote(
+    DailyQuote(
         chinese = "行到水穷处，坐看云起时。",
-        practiceLines = "行到水穷处\n坐看云起时\n终南别业\n王维诗选",
-        source = "Vương Duy · 《Chung Nam Biệt Nghiệp》",
-        meaningVi = "Đi đến nơi đầu nguồn nước cạn, ngồi ngắm lúc mây trắng bồng bềnh dâng lên.",
+        sourceZh = "王维《终南别业》",
+        practiceLines = "行到水穷处\n坐看云起时\n终南别业\n清风明月",
         font = CalligraphyFont.ZHIMANGXING_XINGSHU
     ),
-    DailyCalligraphyQuote(
-        chinese = "清风两袖朝天去，明月一轮照我心。",
-        practiceLines = "清风明月\n高山流水\n兰亭雅集\n惠风和畅",
-        source = "Thư Pháp Cổ Đề · 宋韵清风",
-        meaningVi = "Gió mát trăng thanh, giữ trọn cốt cách thanh cao trong từng nét bút.",
+    DailyQuote(
+        chinese = "春眠不觉晓，处处闻啼鸟。",
+        sourceZh = "孟浩然《春晓》",
+        practiceLines = "春晓\n春眠不觉晓\n处处闻啼鸟\n夜来风雨声",
         font = CalligraphyFont.MASHANZHENG_BRUSH
     )
 )
@@ -140,6 +128,7 @@ fun NotebookLibraryScreen(
     notebooks: List<Notebook>,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
+    onToggleLang: () -> Unit,
     onOpenNotebook: (Notebook) -> Unit,
     onCreateNotebook: (Notebook) -> Unit,
     onUpdateNotebook: (Notebook) -> Unit,
@@ -148,8 +137,10 @@ fun NotebookLibraryScreen(
 ) {
     val context = LocalContext.current
     val cultural = LocalCulturalPalette.current
+    val str = LocalUiStrings.current
+
     var searchQuery by remember { mutableStateOf("") }
-    var selectedFilter by remember { mutableStateOf("Tất cả") }
+    var selectedFilterKey by remember { mutableStateOf("all") }
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingNotebook by remember { mutableStateOf<Notebook?>(null) }
     var deletingNotebook by remember { mutableStateOf<Notebook?>(null) }
@@ -157,18 +148,21 @@ fun NotebookLibraryScreen(
 
     val currentQuote = dailyQuotes[quoteIndex % dailyQuotes.size]
 
-    val filteredNotebooks = remember(notebooks, searchQuery, selectedFilter) {
+    val filteredNotebooks = remember(notebooks, searchQuery, selectedFilterKey) {
         notebooks
             .filter { nb ->
-                val matchesFilter = when (selectedFilter) {
-                    "Tất cả" -> true
-                    "Đã ghim" -> nb.isPinned
-                    else -> nb.category == selectedFilter
+                val matchesFilter = when (selectedFilterKey) {
+                    "all" -> true
+                    "pinned" -> nb.isPinned
+                    "practice" -> nb.category == "Luyện chữ" || nb.category == "临帖"
+                    "poem" -> nb.category == "Thơ văn" || nb.category == "诗词"
+                    "vocab" -> nb.category == "Từ vựng" || nb.category == "词汇"
+                    "note" -> nb.category == "Ghi chép" || nb.category == "笔记"
+                    else -> true
                 }
                 val q = searchQuery.trim()
                 val matchesQuery = q.isEmpty() ||
                     nb.title.contains(q, ignoreCase = true) ||
-                    nb.category.contains(q, ignoreCase = true) ||
                     nb.pages.any { it.text.contains(q, ignoreCase = true) || it.title.contains(q, ignoreCase = true) }
                 matchesFilter && matchesQuery
             }
@@ -190,35 +184,39 @@ fun NotebookLibraryScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Image(
                                 painter = painterResource(id = R.drawable.ic_macvan_logo),
-                                contentDescription = "Mặc Vận Logo",
+                                contentDescription = str.brand,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .border(1.dp, cultural.goldAccent.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .border(1.dp, cultural.goldAccent.copy(alpha = 0.45f), RoundedCornerShape(9.dp))
                             )
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = "Mặc Vận · 墨韵",
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    ScholarSealBadge(char = "韵", size = 20.dp)
-                                }
-                                Text(
-                                    text = "Thư phòng luyện chữ Hán & Thư pháp trên ô 米字格",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = str.brand,
+                                style = MaterialTheme.typography.titleLarge,
+                                letterSpacing = 2.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     },
                     actions = {
-                        // Cultural Theme Toggle: 玄墨 (Dark Inkstone) vs 宣纸 (Light Xuan Paper)
+                        // 1-tap Language Switcher (越 / 中)
+                        Surface(
+                            onClick = onToggleLang,
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, cultural.goldHairline)
+                        ) {
+                            Text(
+                                text = str.langToggle,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = cultural.goldAccent,
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        // 1-tap Light/Dark Switcher (昼 / 夜)
                         Surface(
                             onClick = onToggleTheme,
                             shape = RoundedCornerShape(20.dp),
@@ -226,23 +224,12 @@ fun NotebookLibraryScreen(
                             border = BorderStroke(1.dp, cultural.goldHairline),
                             modifier = Modifier.padding(end = 12.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
-                                    contentDescription = "Đổi giao diện",
-                                    tint = cultural.goldAccent,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = if (isDarkTheme) "宣纸 Sáng" else "玄墨 Tối",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            Text(
+                                text = if (isDarkTheme) str.themeToLight else str.themeToDark,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp)
+                            )
                         }
                     }
                 )
@@ -253,16 +240,16 @@ fun NotebookLibraryScreen(
             ExtendedFloatingActionButton(
                 onClick = { showCreateDialog = true },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Tạo vở mới · 新建字帖", fontWeight = FontWeight.SemiBold) },
+                text = { Text(str.createNewBook) },
                 containerColor = cultural.sealRed,
                 contentColor = Color(0xFFFAF4E6)
             )
         }
     ) { innerPadding ->
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 225.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            columns = GridCells.Adaptive(minSize = 280.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(
                 start = 20.dp,
                 end = 20.dp,
@@ -271,97 +258,62 @@ fun NotebookLibraryScreen(
             ),
             modifier = Modifier.fillMaxSize()
         ) {
-            // 1. Daily Calligraphy Hero Card (每日一帖 · Song-Dynasty Scholar Banner)
+            // 1. Minimal Search Pill & Category Tabs
             item(span = { GridItemSpan(maxLineSpan) }) {
-                DailyCalligraphyBanner(
-                    quote = currentQuote,
-                    onNextQuote = { quoteIndex = (quoteIndex + 1) % dailyQuotes.size },
-                    onPracticeNow = {
-                        val now = System.currentTimeMillis()
-                        val quickBook = Notebook(
-                            id = UUID.randomUUID().toString(),
-                            title = "Luyện帖 · ${currentQuote.chinese.take(6)}",
-                            category = "Luyện chữ",
-                            coverColorArgb = 0xFF2F5D50,
-                            defaultFontId = currentQuote.font.id,
-                            defaultGridStyle = GridStyle.MI_ZI_GE,
-                            defaultPaperTheme = PaperTheme.XUAN_WARM,
-                            createdAt = now,
-                            updatedAt = now,
-                            pages = listOf(
-                                PageDocument(
-                                    title = currentQuote.source,
-                                    text = currentQuote.practiceLines,
-                                    fontId = currentQuote.font.id,
-                                    textOpacity = 0.30f,
-                                    columns = 8,
-                                    rows = 10,
-                                    gridStyle = GridStyle.MI_ZI_GE,
-                                    paperTheme = PaperTheme.XUAN_WARM
-                                )
-                            )
-                        )
-                        onCreateNotebook(quickBook)
-                    }
-                )
-            }
-
-            // 2. Search & Classical Category Tabs
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Tìm kiếm vở luyện chữ hoặc chữ Hán bên trong...") },
+                        placeholder = { Text(str.searchPlaceholder) },
                         leadingIcon = {
-                            Icon(Icons.Default.Search, contentDescription = null, tint = cultural.goldAccent)
+                            Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Xóa tìm kiếm")
+                                    Icon(Icons.Default.Close, contentDescription = null)
                                 }
                             }
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(28.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    val filters = listOf(
-                        "Tất cả" to "全部",
-                        "Đã ghim" to "置顶",
-                        "Luyện chữ" to "临帖",
-                        "Từ vựng" to "词汇",
-                        "Thơ văn" to "诗词",
-                        "Ghi chép" to "笔记"
+                    val tabs = listOf(
+                        "all" to str.tabAll,
+                        "pinned" to str.tabPinned,
+                        "practice" to str.tabPractice,
+                        "poem" to str.tabPoem,
+                        "vocab" to str.tabVocab,
+                        "note" to str.tabNote
                     )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
-                        filters.forEach { (viLabel, zhLabel) ->
-                            val isSelected = selectedFilter == viLabel
+                        tabs.forEach { (key, label) ->
+                            val isSelected = selectedFilterKey == key
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
-                                    .clickable { selectedFilter = viLabel }
+                                    .clickable { selectedFilterKey = key }
                                     .padding(vertical = 4.dp)
                             ) {
                                 Text(
-                                    text = "$viLabel · $zhLabel",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) cultural.goldAccent else MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = label,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(Modifier.height(4.dp))
+                                Spacer(Modifier.height(5.dp))
                                 Box(
                                     modifier = Modifier
-                                        .width(if (isSelected) 42.dp else 0.dp)
-                                        .height(2.5.dp)
-                                        .clip(RoundedCornerShape(2.dp))
+                                        .width(if (isSelected) 22.dp else 0.dp)
+                                        .height(3.dp)
+                                        .clip(RoundedCornerShape(99.dp))
                                         .background(
                                             Brush.horizontalGradient(
                                                 listOf(Color.Transparent, cultural.goldAccent, Color.Transparent)
@@ -374,41 +326,131 @@ fun NotebookLibraryScreen(
                 }
             }
 
-            // 3. Notebook Shelf Cards
-            if (filteredNotebooks.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, cultural.goldHairline),
+            // 2. Serene Centered Daily Calligraphy Card (每日一帖)
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, cultural.goldHairline),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 24.dp)
+                            .padding(horizontal = 24.dp, vertical = 26.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(
-                            modifier = Modifier.padding(36.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        BambooMoonArtwork(modifier = Modifier.size(110.dp))
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = str.heroCaption,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            letterSpacing = 1.6.sp
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = currentQuote.chinese,
+                            fontFamily = FontRegistry.getComposeFontFamily(context, currentQuote.font.id),
+                            fontSize = 28.sp,
+                            lineHeight = 38.sp,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = currentQuote.sourceZh,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        HorizontalDivider(color = cultural.goldHairline)
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Chưa có cuốn vở nào trong mục này",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            Button(
-                                onClick = { showCreateDialog = true },
-                                colors = ButtonDefaults.buttonColors(containerColor = cultural.sealRed)
+                            IconButton(onClick = { quoteIndex = (quoteIndex + 1) % dailyQuotes.size }) {
+                                Icon(
+                                    Icons.Default.Refresh,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    val now = System.currentTimeMillis()
+                                    val quickBook = Notebook(
+                                        id = UUID.randomUUID().toString(),
+                                        title = currentQuote.chinese.take(6),
+                                        category = "Luyện chữ",
+                                        coverColorArgb = 0xFF2F5D50,
+                                        defaultFontId = currentQuote.font.id,
+                                        defaultGridStyle = GridStyle.MI_ZI_GE,
+                                        defaultPaperTheme = PaperTheme.XUAN_WARM,
+                                        createdAt = now,
+                                        updatedAt = now,
+                                        pages = listOf(
+                                            PageDocument(
+                                                title = currentQuote.sourceZh,
+                                                text = currentQuote.practiceLines,
+                                                fontId = currentQuote.font.id,
+                                                textOpacity = 0.30f,
+                                                columns = 8,
+                                                rows = 10,
+                                                gridStyle = GridStyle.MI_ZI_GE,
+                                                paperTheme = PaperTheme.XUAN_WARM
+                                            )
+                                        )
+                                    )
+                                    onCreateNotebook(quickBook)
+                                },
+                                border = BorderStroke(1.dp, cultural.goldAccent.copy(alpha = 0.55f)),
+                                shape = RoundedCornerShape(24.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
                             ) {
-                                Icon(Icons.Default.Add, null)
-                                Spacer(Modifier.width(6.dp))
-                                Text("Tạo vở luyện chữ mới", color = Color(0xFFFAF4E6))
+                                Text(
+                                    text = str.heroPracticeBtn,
+                                    color = cultural.goldAccent,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
                             }
                         }
                     }
                 }
+            }
+
+            // 3. Shelf Heading
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = str.shelfHeading,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    letterSpacing = 1.2.sp,
+                    modifier = Modifier.padding(top = 4.dp, start = 4.dp)
+                )
+            }
+
+            // 4. Clean Editorial Notebook Cards
+            if (filteredNotebooks.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 36.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = str.emptyShelf,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             } else {
                 items(filteredNotebooks, key = { it.id }) { nb ->
-                    NotebookCoverCard(
+                    EditorialNotebookCard(
                         notebook = nb,
                         onOpen = { onOpenNotebook(nb) },
                         onEdit = { editingNotebook = nb },
@@ -419,7 +461,7 @@ fun NotebookLibraryScreen(
                                 val pdf = PageExporter.exportNotebookAsPdf(context, nb)
                                 PageExporter.shareFile(context, pdf, "application/pdf")
                             }.onFailure {
-                                Toast.makeText(context, "Lỗi xuất PDF: ${it.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
                             }
                         },
                         onDelete = { deletingNotebook = nb }
@@ -454,8 +496,8 @@ fun NotebookLibraryScreen(
     deletingNotebook?.let { target ->
         AlertDialog(
             onDismissRequest = { deletingNotebook = null },
-            title = { Text("Xóa vở \"${target.title}\"?") },
-            text = { Text("Toàn bộ ${target.pages.size} trang viết và chữ trong vở này sẽ bị xóa vĩnh viễn.") },
+            title = { Text(str.deleteConfirmTitle) },
+            text = { Text(str.deleteConfirmBody) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -463,12 +505,12 @@ fun NotebookLibraryScreen(
                         onDeleteNotebook(target)
                     }
                 ) {
-                    Text("Xóa vở", color = MaterialTheme.colorScheme.error)
+                    Text(str.deleteBook, color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingNotebook = null }) {
-                    Text("Hủy")
+                    Text(str.cancel)
                 }
             }
         )
@@ -476,110 +518,7 @@ fun NotebookLibraryScreen(
 }
 
 @Composable
-private fun DailyCalligraphyBanner(
-    quote: DailyCalligraphyQuote,
-    onNextQuote: () -> Unit,
-    onPracticeNow: () -> Unit
-) {
-    val context = LocalContext.current
-    val cultural = LocalCulturalPalette.current
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, cultural.goldHairline),
-        shadowElevation = 4.dp,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            CornerOrnamentOverlay(modifier = Modifier.matchParentSize())
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                // Original Song-Dynasty Moon Window & Bamboo vector artwork
-                BambooMoonArtwork(
-                    modifier = Modifier.size(116.dp)
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "NHẬT KÝ THƯ PHÁP · 每日一帖",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cultural.goldAccent,
-                            letterSpacing = 1.2.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        IconButton(
-                            onClick = onNextQuote,
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.Refresh,
-                                contentDescription = "Đổi câu khác",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(15.dp)
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = quote.chinese,
-                        fontFamily = FontRegistry.getComposeFontFamily(context, quote.font.id),
-                        fontSize = 26.sp,
-                        lineHeight = 34.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Text(
-                        text = "${quote.source} — ${quote.meaningVi}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    Spacer(Modifier.height(4.dp))
-
-                    OutlinedButton(
-                        onClick = onPracticeNow,
-                        border = BorderStroke(1.dp, cultural.goldAccent.copy(alpha = 0.7f)),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Draw,
-                            contentDescription = null,
-                            tint = cultural.goldAccent,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = "Luyện tô câu này trên 米字格",
-                            color = cultural.goldAccent,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NotebookCoverCard(
+private fun EditorialNotebookCard(
     notebook: Notebook,
     onOpen: () -> Unit,
     onEdit: () -> Unit,
@@ -590,236 +529,172 @@ private fun NotebookCoverCard(
 ) {
     val context = LocalContext.current
     val cultural = LocalCulturalPalette.current
+    val str = LocalUiStrings.current
     var menuExpanded by remember { mutableStateOf(false) }
-    val dateFmt = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }
-    val coverColor = Color(notebook.coverColorArgb)
-    val font = CalligraphyFont.fromId(notebook.defaultFontId)
 
+    val font = CalligraphyFont.fromId(notebook.defaultFontId)
     val sealChar = when (font) {
         CalligraphyFont.WENKAI_KAITI, CalligraphyFont.MASHANZHENG_BRUSH -> "楷"
         CalligraphyFont.ZHIMANGXING_XINGSHU, CalligraphyFont.LONGCANG_XINGKAI -> "行"
         CalligraphyFont.LIUJIAN_CAOSHU -> "草"
         CalligraphyFont.XIAOWEI_SONGTI -> "宋"
     }
+    val categoryDisplay = when (notebook.category) {
+        "Luyện chữ", "临帖" -> str.tabPractice
+        "Thơ văn", "诗词" -> str.tabPoem
+        "Từ vựng", "词汇" -> str.tabVocab
+        else -> str.tabNote
+    }
+    val excerpt = remember(notebook.pages) {
+        notebook.pages.firstOrNull()?.text?.replace("\n", "　")?.trim().orEmpty()
+    }
 
     Card(
         onClick = onOpen,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, cultural.goldHairline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column {
-            // Traditional Thread-Bound Book Cover (线装书)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(182.dp)
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(coverColor, coverColor.copy(alpha = 0.82f))
-                        )
-                    )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Top row: Category pill + Grid label + Circular badges
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Stitched book spine on the left
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .width(24.dp)
-                        .background(Color.Black.copy(alpha = 0.28f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(vertical = 20.dp),
-                        verticalArrangement = Arrangement.SpaceEvenly,
-                        horizontalAlignment = Alignment.CenterHorizontally
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(6.dp)
                     ) {
-                        repeat(4) {
-                            Box(
-                                modifier = Modifier
-                                    .width(13.dp)
-                                    .height(2.dp)
-                                    .background(Color(0xFFEBDDC5).copy(alpha = 0.85f))
-                            )
-                        }
-                    }
-                }
-
-                // Antique gold inner frame on cover
-                CornerOrnamentOverlay(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = 24.dp),
-                    color = Color(0xFFEBDDC5).copy(alpha = 0.45f)
-                )
-
-                // Traditional Xuan-paper Title Cartouche (书签)
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(start = 32.dp, end = 18.dp)
-                        .fillMaxWidth()
-                        .height(108.dp),
-                    shape = RoundedCornerShape(4.dp),
-                    color = Color(0xFFFAF4E6),
-                    border = BorderStroke(1.2.dp, Color(0xFF9E7B3E).copy(alpha = 0.7f))
-                ) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = notebook.title,
-                                fontFamily = FontRegistry.getComposeFontFamily(context, font.id),
-                                fontSize = 18.sp,
-                                color = Color(0xFF1E1A16),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(Modifier.height(5.dp))
-                            Text(
-                                text = "${notebook.defaultGridStyle.chineseLabel} · ${font.chineseName}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF8C2D2D)
-                            )
-                        }
-
-                        // Miniature cinnabar seal stamp in lower-right of cartouche
-                        ScholarSealBadge(
-                            char = sealChar,
-                            size = 20.dp,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(6.dp)
+                        Text(
+                            text = categoryDisplay,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
+                    Text(
+                        text = notebook.defaultGridStyle.chineseLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
-                // Pin badge
-                if (notebook.isPinned) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    // Subtle circular style seal
                     Surface(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(start = 30.dp, top = 8.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        color = Color.Black.copy(alpha = 0.45f)
+                        modifier = Modifier.size(24.dp),
+                        shape = CircleShape,
+                        color = cultural.sealRed.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, cultural.sealRed.copy(alpha = 0.45f))
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = sealChar,
+                                fontSize = 12.sp,
+                                color = if (cultural.isDark) Color(0xFFE07A72) else cultural.sealRed
+                            )
+                        }
+                    }
+
+                    Box {
+                        IconButton(
+                            onClick = { menuExpanded = true },
+                            modifier = Modifier.size(28.dp)
                         ) {
                             Icon(
-                                Icons.Default.PushPin,
-                                contentDescription = "Đã ghim",
-                                tint = Color(0xFFE8C882),
-                                modifier = Modifier.size(12.dp)
+                                Icons.Default.MoreVert,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
                             )
-                            Spacer(Modifier.width(3.dp))
-                            Text("Ghim", color = Color(0xFFF5E6C8), fontSize = 10.sp)
                         }
-                    }
-                }
-
-                // Context Menu
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(4.dp)
-                ) {
-                    IconButton(
-                        onClick = { menuExpanded = true },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Tùy chọn", tint = Color(0xFFF5E6C8))
-                    }
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Sửa tên & bìa") },
-                            leadingIcon = { Icon(Icons.Default.Edit, null) },
-                            onClick = {
-                                menuExpanded = false
-                                onEdit()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(if (notebook.isPinned) "Bỏ ghim" else "Ghim lên đầu") },
-                            leadingIcon = { Icon(Icons.Default.PushPin, null) },
-                            onClick = {
-                                menuExpanded = false
-                                onTogglePin()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Nhân bản vở") },
-                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
-                            onClick = {
-                                menuExpanded = false
-                                onDuplicate()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Xuất toàn bộ PDF") },
-                            leadingIcon = { Icon(Icons.Default.PictureAsPdf, null) },
-                            onClick = {
-                                menuExpanded = false
-                                onExportPdf()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Xóa vở", color = MaterialTheme.colorScheme.error) },
-                            leadingIcon = {
-                                Icon(Icons.Default.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onDelete()
-                            }
-                        )
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(str.editBook) },
+                                leadingIcon = { Icon(Icons.Default.Edit, null) },
+                                onClick = { menuExpanded = false; onEdit() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (notebook.isPinned) str.unpinBook else str.pinBook) },
+                                leadingIcon = { Icon(Icons.Default.PushPin, null) },
+                                onClick = { menuExpanded = false; onTogglePin() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(str.duplicateBook) },
+                                leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                                onClick = { menuExpanded = false; onDuplicate() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(str.exportPdf) },
+                                leadingIcon = { Icon(Icons.Default.PictureAsPdf, null) },
+                                onClick = { menuExpanded = false; onExportPdf() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(str.deleteBook, color = MaterialTheme.colorScheme.error) },
+                                leadingIcon = { Icon(Icons.Default.DeleteOutline, null, tint = MaterialTheme.colorScheme.error) },
+                                onClick = { menuExpanded = false; onDelete() }
+                            )
+                        }
                     }
                 }
             }
 
-            // Metadata Footer
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(0.8.dp, cultural.goldHairline),
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text(
-                            text = notebook.category,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cultural.goldAccent,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
-                    Text(
-                        text = "${notebook.pages.size} trang",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
+            // Notebook Title in its calligraphy font
+            Text(
+                text = notebook.title,
+                fontFamily = FontRegistry.getComposeFontFamily(context, font.id),
+                fontSize = 22.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // 2-line preview excerpt
+            Text(
+                text = excerpt.ifEmpty { str.emptyExcerpt },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                minLines = 2
+            )
+
+            HorizontalDivider(color = cultural.goldHairline)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    text = "Cập nhật: ${dateFmt.format(Date(notebook.updatedAt))}",
+                    text = "${notebook.pages.size} ${str.pagesUnit} · ${font.chineseName}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (notebook.isPinned) {
+                    Icon(
+                        Icons.Default.PushPin,
+                        contentDescription = null,
+                        tint = cultural.goldAccent,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
             }
         }
     }
@@ -832,6 +707,7 @@ private fun NotebookFormDialog(
     onConfirm: (Notebook) -> Unit
 ) {
     val context = LocalContext.current
+    val str = LocalUiStrings.current
     var title by remember { mutableStateOf(initial?.title ?: "") }
     var category by remember { mutableStateOf(initial?.category ?: NotebookPalette.categories.first()) }
     var coverColorArgb by remember { mutableLongStateOf(initial?.coverColorArgb ?: NotebookPalette.coverColors.first().second) }
@@ -841,9 +717,7 @@ private fun NotebookFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(if (initial == null) "Tạo vở luyện chữ mới" else "Chỉnh sửa thông tin vở")
-        },
+        title = { Text(if (initial == null) str.dialogCreateTitle else str.dialogEditTitle) },
         text = {
             Column(
                 modifier = Modifier
@@ -854,47 +728,33 @@ private fun NotebookFormDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Tên vở notebook") },
-                    placeholder = { Text("VD: Luyện Khải Thư HSK 3") },
+                    label = { Text(str.fieldName) },
+                    placeholder = { Text(str.fieldNameHint) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Phân loại", style = MaterialTheme.typography.labelMedium)
+                Text(str.fieldCategory, style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    NotebookPalette.categories.forEach { cat ->
+                    val catPairs = listOf(
+                        "Luyện chữ" to str.tabPractice,
+                        "Thơ văn" to str.tabPoem,
+                        "Từ vựng" to str.tabVocab,
+                        "Ghi chép" to str.tabNote
+                    )
+                    catPairs.forEach { (stored, label) ->
                         FilterChip(
-                            selected = category == cat,
-                            onClick = { category = cat },
-                            label = { Text(cat) }
+                            selected = category == stored,
+                            onClick = { category = stored },
+                            label = { Text(label) }
                         )
                     }
                 }
 
-                Text("Màu bìa cổ điển", style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NotebookPalette.coverColors.forEach { (_, argb) ->
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .border(
-                                    width = if (coverColorArgb == argb) 3.dp else 1.dp,
-                                    color = if (coverColorArgb == argb) MaterialTheme.colorScheme.primary else Color.Gray,
-                                    shape = CircleShape
-                                )
-                                .padding(3.dp)
-                                .clip(CircleShape)
-                                .background(Color(argb))
-                                .clickable { coverColorArgb = argb }
-                        )
-                    }
-                }
-
-                Text("Font thư pháp mặc định", style = MaterialTheme.typography.labelMedium)
+                Text(str.fieldDefaultFont, style = MaterialTheme.typography.labelMedium)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     CalligraphyFont.entries.forEach { font ->
                         Surface(
@@ -911,7 +771,7 @@ private fun NotebookFormDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = font.displayName,
+                                    text = font.chineseName,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -925,7 +785,7 @@ private fun NotebookFormDialog(
                     }
                 }
 
-                Text("Kiểu ô lưới", style = MaterialTheme.typography.labelMedium)
+                Text(str.fieldGridStyle, style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -934,12 +794,12 @@ private fun NotebookFormDialog(
                         FilterChip(
                             selected = gridStyle == g,
                             onClick = { gridStyle = g },
-                            label = { Text("${g.chineseLabel} (${g.label})") }
+                            label = { Text(g.chineseLabel) }
                         )
                     }
                 }
 
-                Text("Màu giấy", style = MaterialTheme.typography.labelMedium)
+                Text(str.fieldPaperTheme, style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -957,7 +817,7 @@ private fun NotebookFormDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val finalTitle = title.trim().ifEmpty { "Vở luyện viết mới" }
+                    val finalTitle = title.trim().ifEmpty { str.defaultNewBookTitle }
                     val now = System.currentTimeMillis()
                     val result = if (initial == null) {
                         Notebook(
@@ -972,7 +832,7 @@ private fun NotebookFormDialog(
                             updatedAt = now,
                             pages = listOf(
                                 PageDocument(
-                                    title = "Trang 1",
+                                    title = "",
                                     fontId = fontId,
                                     gridStyle = gridStyle,
                                     paperTheme = paperTheme,
@@ -994,12 +854,12 @@ private fun NotebookFormDialog(
                     onConfirm(result)
                 }
             ) {
-                Text(if (initial == null) "Tạo vở" else "Lưu thay đổi")
+                Text(if (initial == null) str.create else str.save)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Hủy")
+                Text(str.cancel)
             }
         }
     )

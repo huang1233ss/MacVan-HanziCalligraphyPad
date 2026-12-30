@@ -51,7 +51,7 @@ class NotebookRepository(context: Context) {
         val now = System.currentTimeMillis()
         return listOf(
             Notebook(
-                title = "Luyện Chữ Khải Thư · 楷书字帖",
+                title = "楷书永字八法帖",
                 category = "Luyện chữ",
                 coverColorArgb = 0xFF9E2A2B,
                 isPinned = true,
@@ -62,7 +62,7 @@ class NotebookRepository(context: Context) {
                 updatedAt = now,
                 pages = listOf(
                     PageDocument(
-                        title = "Bài 1 · 永字八法 (Tô chữ mẫu 30%)",
+                        title = "永字八法 · 临摹",
                         text = "永永永永永永永永\n侧勒努趯策掠啄磔\n天地玄黄宇宙洪荒\n日月盈昃辰宿列张",
                         fontId = CalligraphyFont.WENKAI_KAITI.id,
                         textScale = 0.80f,
@@ -74,7 +74,7 @@ class NotebookRepository(context: Context) {
                         paperTheme = PaperTheme.XUAN_WARM
                     ),
                     PageDocument(
-                        title = "Bài 2 · Trang luyện viết tự do",
+                        title = "自由临帖",
                         text = "",
                         fontId = CalligraphyFont.MASHANZHENG_BRUSH.id,
                         textScale = 0.80f,
@@ -88,7 +88,7 @@ class NotebookRepository(context: Context) {
                 )
             ),
             Notebook(
-                title = "Thơ Đường Hành Thư · 唐诗行书",
+                title = "唐诗行书手札",
                 category = "Thơ văn",
                 coverColorArgb = 0xFF2B4C7E,
                 isPinned = false,
