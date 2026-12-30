@@ -1,415 +1,548 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mặc Vận · 墨韵 — Thư Phòng Luyện Chữ Hán & Thư Pháp</title>
+  <title>墨韵 · 书法临帖与米字格笔记本</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&family=Zhi+Mang+Xing&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;500;600&family=ZCOOL+XiaoWei&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #111210;
-      --surface: #191b18;
-      --surface-2: #232621;
-      --desk: #0b0c0a;
-      --text: #ede7d9;
-      --muted: #989182;
-      --gold: #c8a96e;
-      --gold-line: #363024;
-      --celadon: #6e9487;
-      --seal: #b83b33;
-      --seal-text: #faf4e6;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --bg: #0e0e0d;
+      --surface: #161614;
+      --surface-hover: #1c1c19;
+      --surface-2: #21211e;
+      --desk: #0a0a09;
+      --text: #e8e2d5;
+      --text-soft: #b8b0a0;
+      --muted: #767066;
+      --gold: #c9ab72;
+      --gold-soft: rgba(201, 171, 114, 0.14);
+      --border: rgba(232, 226, 213, 0.07);
+      --border-strong: rgba(201, 171, 114, 0.25);
+      --celadon: #7ca092;
+      --seal: #a8352e;
+      --seal-text: #f7f1e3;
+      --radius: 16px;
     }
 
     body.light {
-      --bg: #f5efe2;
-      --surface: #fcf9f2;
-      --surface-2: #eae1ce;
-      --desk: #e5dcc9;
-      --text: #1f1c18;
-      --muted: #6a6154;
-      --gold: #9e7b3e;
-      --gold-line: #d4c4a6;
-      --celadon: #2f5d50;
-      --seal: #a62b26;
-      --seal-text: #faf4e6;
-      --shadow: 0 10px 28px rgba(42, 30, 15, 0.14);
+      --bg: #f4efe4;
+      --surface: #fbf8f0;
+      --surface-hover: #f5efe2;
+      --surface-2: #ece4d3;
+      --desk: #e5dccb;
+      --text: #221e19;
+      --text-soft: #4e473d;
+      --muted: #8a8071;
+      --gold: #9a763a;
+      --gold-soft: rgba(154, 118, 58, 0.12);
+      --border: rgba(34, 30, 25, 0.08);
+      --border-strong: rgba(154, 118, 58, 0.3);
+      --celadon: #366354;
+      --seal: #a32c26;
+      --seal-text: #fbf8f0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    html, body {
       background: var(--bg);
       color: var(--text);
+      font-family: 'Noto Serif SC', 'PingFang SC', 'Hiragino Sans GB', serif;
       min-height: 100vh;
-      transition: background 0.25s, color 0.25s;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* Header */
-    .topbar {
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ===== Top Header ===== */
+    .top-shell {
       position: sticky;
       top: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 22px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--gold-line);
+      z-index: 40;
+      background: rgba(14, 14, 13, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(200, 169, 110, 0.55);
-      background: #141513;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .seal-badge {
-      display: inline-grid;
-      place-items: center;
-      width: 21px;
-      height: 21px;
-      border-radius: 4px;
-      background: var(--seal);
-      color: var(--seal-text);
-      border: 1px solid rgba(250, 244, 230, 0.45);
-      font-family: 'Ma Shan Zheng', serif;
-      font-size: 13px;
-      line-height: 1;
+    body.light .top-shell {
+      background: rgba(244, 239, 228, 0.88);
     }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--gold-line);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .btn:hover { border-color: var(--gold); }
-    .btn-primary {
-      background: var(--seal);
-      border-color: var(--seal);
-      color: var(--seal-text);
-    }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-gold {
-      background: transparent;
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-    .btn-gold:hover { background: rgba(200, 169, 110, 0.12); }
-    .btn.active {
-      background: var(--gold);
-      color: #16130d;
-      border-color: var(--gold);
-      font-weight: 600;
-    }
-
-    /* Library View */
-    .container {
-      max-width: 1180px;
+    .top-inner {
+      max-width: 920px;
       margin: 0 auto;
-      padding: 22px 20px 64px;
+      padding: 14px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .hero-card {
-      position: relative;
+    .top-row {
       display: flex;
       align-items: center;
-      gap: 24px;
-      padding: 22px 26px;
-      border-radius: 16px;
-      background: var(--surface);
-      border: 1px solid var(--gold-line);
-      box-shadow: var(--shadow);
-      margin-bottom: 22px;
-      overflow: hidden;
+      gap: 12px;
     }
-    .hero-card::before, .hero-card::after {
-      content: "";
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-color: var(--gold);
-      border-style: solid;
-      opacity: 0.45;
-      pointer-events: none;
-    }
-    .hero-card::before { top: 8px; left: 8px; border-width: 1.5px 0 0 1.5px; }
-    .hero-card::after { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; }
 
-    .hero-label {
-      font-size: 11px;
-      letter-spacing: 1.4px;
-      color: var(--gold);
-      font-weight: 600;
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .brand-name {
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+    }
+
+    .search-pill {
+      flex: 1;
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-    .hero-quote {
-      font-family: 'Noto Serif SC', serif;
-      font-size: 28px;
-      line-height: 1.4;
-      margin: 6px 0;
-    }
-    .hero-meaning {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .search-input {
-      flex: 1;
-      min-width: 240px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--gold-line);
       background: var(--surface);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      transition: border-color 0.2s;
     }
-    .search-input:focus { border-color: var(--gold); }
-
-    .tabs {
-      display: flex;
-      gap: 18px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 18px;
+    .search-pill:focus-within {
+      border-color: var(--border-strong);
     }
-    .tab {
+    .search-pill input {
+      flex: 1;
       background: none;
       border: none;
-      color: var(--muted);
-      font-size: 14px;
+      outline: none;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .search-pill input::placeholder { color: var(--muted); }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 12.5px;
       cursor: pointer;
-      padding: 4px 2px 8px;
-      position: relative;
+      transition: all 0.2s;
       white-space: nowrap;
-      font-weight: 500;
     }
-    .tab.active {
+    .pill-btn:hover {
+      border-color: var(--border-strong);
       color: var(--gold);
-      font-weight: 700;
-    }
-    .tab.active::after {
-      content: "";
-      position: absolute;
-      left: 15%;
-      right: 15%;
-      bottom: 0;
-      height: 2.5px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
     }
 
-    .shelf-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    /* Category Nav Tabs */
+    .cat-nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .cat-nav::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      position: relative;
+      background: none;
+      border: none;
+      padding: 4px 2px 9px;
+      font-size: 15px;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      letter-spacing: 0.06em;
+      transition: color 0.2s;
+    }
+    .cat-tab:hover { color: var(--text-soft); }
+    .cat-tab.active {
+      color: var(--text);
+      font-weight: 500;
+    }
+    .cat-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 3px;
+      border-radius: 99px;
+      background: radial-gradient(circle, var(--gold) 0%, rgba(201,171,114,0.15) 100%);
+    }
+
+    /* ===== Main Library Feed (Editorial 留白 Layout) ===== */
+    .feed {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 22px 20px 104px;
+      display: flex;
+      flex-direction: column;
       gap: 20px;
     }
 
-    .book-card {
-      border-radius: 14px;
-      overflow: hidden;
+    /* Hero Daily Calligraphy Card */
+    .hero-card {
       background: var(--surface);
-      border: 1px solid var(--gold-line);
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .book-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--gold);
-    }
-    .book-cover {
-      position: relative;
-      height: 180px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-left: 24px;
-    }
-    .book-spine {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 24px;
-      background: rgba(0, 0, 0, 0.28);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-evenly;
-      align-items: center;
-      padding: 16px 0;
-    }
-    .stitch {
-      width: 13px;
-      height: 2px;
-      background: rgba(235, 221, 197, 0.85);
-    }
-    .cartouche {
-      position: relative;
-      width: 82%;
-      height: 108px;
-      background: #faf4e6;
-      border: 1.5px solid rgba(158, 123, 62, 0.72);
-      border-radius: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 28px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 10px 14px;
       text-align: center;
+      position: relative;
     }
-    .cartouche-title {
-      color: #1e1a16;
-      font-size: 18px;
-      line-height: 1.3;
+
+    .hero-art {
+      margin-bottom: 18px;
+      opacity: 0.94;
     }
-    .cartouche-sub {
-      color: #8c2d2d;
-      font-size: 11px;
-      margin-top: 5px;
-    }
-    .cartouche .seal-badge {
-      position: absolute;
-      right: 6px;
-      bottom: 6px;
-      width: 19px;
-      height: 19px;
+
+    .hero-caption {
       font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      margin-bottom: 14px;
     }
-    .book-meta {
-      padding: 12px 14px;
+
+    .hero-verse {
+      font-size: 26px;
+      line-height: 1.65;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      max-width: 640px;
+      margin-bottom: 10px;
+    }
+
+    .hero-source {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      letter-spacing: 0.08em;
+      margin-bottom: 24px;
+    }
+
+    .hero-footer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .icon-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ghost-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ghost-icon:hover {
+      background: var(--surface-2);
+      color: var(--gold);
+    }
+
+    .gold-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .gold-action:hover {
+      background: var(--gold);
+      color: #14120e;
+    }
+
+    /* Section Divider */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px 0;
+    }
+    .section-title {
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+
+    /* Notebook Cards Grid */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .nb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px 16px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
     }
-    .book-meta-row {
+    .nb-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .nb-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .cat-pill {
-      font-size: 11px;
-      color: var(--gold);
-      background: var(--surface-2);
-      border: 1px solid var(--gold-line);
+    .nb-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .nb-tag {
       padding: 2px 8px;
       border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-size: 11.5px;
     }
-    .book-actions {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      display: flex;
-      gap: 4px;
-    }
-    .icon-mini {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: none;
-      background: rgba(0, 0, 0, 0.42);
-      color: #f5e6c8;
-      cursor: pointer;
-      font-size: 12px;
-    }
-    .icon-mini:hover { background: rgba(0, 0, 0, 0.72); }
 
-    /* Editor View */
-    .editor-wrap {
+    .nb-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .circle-char {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .circle-char.seal {
+      background: rgba(168, 53, 46, 0.16);
+      border-color: rgba(168, 53, 46, 0.4);
+      color: #d96b64;
+    }
+
+    .nb-title {
+      font-size: 21px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .nb-excerpt {
+      font-size: 14px;
+      line-height: 1.7;
+      letter-spacing: 0.12em;
+      color: var(--text-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 46px;
+    }
+
+    .nb-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ===== Bottom Navigation Bar (Scholarly Minimal) ===== */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(18, 18, 16, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+    body.light .bottom-nav {
+      background: rgba(251, 248, 240, 0.92);
+    }
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px 10px;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      padding: 4px 14px;
+      transition: color 0.2s;
+    }
+    .nav-item:hover, .nav-item.active { color: var(--gold); }
+
+    /* ===== Editor View (书案) ===== */
+    .editor-shell {
       display: none;
       flex-direction: column;
-      height: calc(100vh - 65px);
+      height: 100vh;
     }
-    .editor-wrap.open { display: flex; }
+    .editor-shell.open { display: flex; }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mode-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .mode-btn.active {
+      background: var(--gold);
+      color: #16130e;
+      font-weight: 500;
+    }
+
     .ribbon {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 9px 16px;
+      padding: 8px 18px;
       background: var(--surface);
-      border-bottom: 1px solid var(--gold-line);
+      border-bottom: 1px solid var(--border);
       overflow-x: auto;
-      flex-shrink: 0;
+      scrollbar-width: none;
     }
-    .ribbon select, .ribbon input[type="range"] {
+    .ribbon::-webkit-scrollbar { display: none; }
+
+    .ctrl-select {
       background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--gold-line);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 12px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      outline: none;
+      cursor: pointer;
+    }
+    .ctrl-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ctrl-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
     }
     .sep {
       width: 1px;
-      height: 22px;
-      background: var(--gold-line);
+      height: 18px;
+      background: var(--border);
       flex-shrink: 0;
     }
-    .swatch {
-      width: 22px;
-      height: 22px;
+    .dot {
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .swatch.active { border-color: var(--gold); transform: scale(1.12); }
+    .dot.active { border-color: var(--gold); transform: scale(1.14); }
 
-    .workspace {
-      display: flex;
+    .desk-body {
       flex: 1;
+      display: flex;
       overflow: hidden;
       background: var(--desk);
     }
-    .sidebar {
-      width: 185px;
+
+    .page-rail {
+      width: 168px;
       background: var(--surface);
-      border-right: 1px solid var(--gold-line);
+      border-right: 1px solid var(--border);
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -417,341 +550,428 @@
       overflow-y: auto;
       flex-shrink: 0;
     }
-    .page-item {
-      padding: 10px;
+    .page-thumb {
+      padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid var(--gold-line);
+      border: 1px solid var(--border);
       background: var(--surface-2);
       cursor: pointer;
-      font-size: 12px;
+      font-size: 12.5px;
+      transition: border-color 0.18s;
     }
-    .page-item.active {
+    .page-thumb.active {
       border-color: var(--gold);
-      box-shadow: inset 0 0 0 1px var(--gold);
     }
 
-    .canvas-stage {
+    .paper-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .canvas-scroll {
+    .paper-scroll {
       flex: 1;
       overflow: auto;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 22px;
+      padding: 24px 20px;
     }
     #paperCanvas {
-      border-radius: 4px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      border-radius: 3px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
       touch-action: none;
-      cursor: crosshair;
       max-width: 100%;
     }
-    .typing-dock {
-      padding: 10px 16px;
+
+    .type-dock {
+      padding: 10px 18px;
       background: var(--surface);
-      border-top: 1px solid var(--gold-line);
-      display: flex;
+      border-top: 1px solid var(--border);
+      display: none;
       gap: 10px;
       align-items: center;
     }
-    .typing-dock textarea {
+    .type-dock.open { display: flex; }
+    .type-dock textarea {
       flex: 1;
       background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--gold-line);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 15px;
+      height: 52px;
       resize: none;
-      height: 54px;
       outline: none;
     }
-    .typing-dock textarea:focus { border-color: var(--gold); }
+    .type-dock textarea:focus { border-color: var(--border-strong); }
 
     /* Modal */
-    .modal-bg {
+    .modal-mask {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
       display: none;
       place-items: center;
-      z-index: 60;
-      padding: 16px;
+      z-index: 80;
+      padding: 18px;
     }
-    .modal-bg.open { display: grid; }
-    .modal {
+    .modal-mask.open { display: grid; }
+    .modal-box {
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       background: var(--surface);
-      border: 1px solid var(--gold-line);
-      border-radius: 16px;
-      padding: 20px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
-    .modal label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
-    .modal input, .modal select {
+    .modal-box h3 {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
       width: 100%;
       padding: 9px 12px;
       border-radius: 10px;
-      border: 1px solid var(--gold-line);
+      border: 1px solid var(--border);
       background: var(--surface-2);
-      color: var(--text);
       font-size: 14px;
+      outline: none;
     }
+    .field input:focus { border-color: var(--border-strong); }
 
-    @media (max-width: 760px) {
-      .hero-card { flex-direction: column; text-align: center; }
-      .sidebar { display: none; }
+    @media (max-width: 720px) {
+      .books-grid { grid-template-columns: 1fr; }
+      .page-rail { display: none; }
+      .hero-verse { font-size: 21px; }
     }
   </style>
 </head>
 <body>
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon" title="Mặc Vận · 墨韵">
-        <!-- 100% Original Octagonal Window + Mi-zi-ge + Brush + Seal Emblem -->
-        <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
-          <polygon points="20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20" stroke="#C8A96E" stroke-width="2.2" />
-          <line x1="32" y1="9" x2="32" y2="55" stroke="#C8A96E" stroke-opacity="0.35" stroke-width="1" />
-          <line x1="9" y1="32" x2="55" y2="32" stroke="#C8A96E" stroke-opacity="0.35" stroke-width="1" />
-          <line x1="14" y1="14" x2="50" y2="50" stroke="#C8A96E" stroke-opacity="0.22" stroke-width="1" />
-          <line x1="50" y1="14" x2="14" y2="50" stroke="#C8A96E" stroke-opacity="0.22" stroke-width="1" />
-          <path d="M23 21 C31 18, 37 18, 33 25 C28 33, 21 38, 29 36 C37 34, 44 26, 40 37 C37 44, 33 48, 31 50" stroke="#EDE7D9" stroke-width="3.4" stroke-linecap="round" />
-          <circle cx="30" cy="53" r="1.8" fill="#6E9487" />
-          <rect x="44" y="44" width="9" height="9" rx="1.5" fill="#B83B33" />
+
+  <!-- ===== LIBRARY SHELL ===== -->
+  <div id="libraryShell">
+    <header class="top-shell">
+      <div class="top-inner">
+        <div class="top-row">
+          <div class="brand-mark" onclick="activeCat='all';renderTabs();renderBooks();">
+            <!-- Original Octagonal Window + Mi-zi-ge + Brush Emblem -->
+            <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+              <rect x="1" y="1" width="38" height="38" rx="9" fill="#141513" stroke="#C9AB72" stroke-opacity="0.45" />
+              <polygon points="14,6 26,6 34,14 34,26 26,34 14,34 6,26 6,14" stroke="#C9AB72" stroke-width="1.3" />
+              <line x1="20" y1="8" x2="20" y2="32" stroke="#C9AB72" stroke-opacity="0.28" stroke-width="0.7" />
+              <line x1="8" y1="20" x2="32" y2="20" stroke="#C9AB72" stroke-opacity="0.28" stroke-width="0.7" />
+              <path d="M15 14 C20 12, 24 13, 21 17 C18 21, 14 24, 19 23 C24 22, 27 18, 25 24 C23 28, 20 30, 19 31" stroke="#E8E2D5" stroke-width="2.1" stroke-linecap="round" />
+              <rect x="27" y="27" width="5.5" height="5.5" rx="1" fill="#A8352E" />
+            </svg>
+            <span class="brand-name" data-i18n="brand">墨韵</span>
+          </div>
+
+          <div class="search-pill">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--muted);flex-shrink:0;">
+              <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input id="searchInput" oninput="renderBooks()" />
+          </div>
+
+          <button class="pill-btn" id="langBtn" onclick="toggleLang()" title="切换语言 / Đổi ngôn ngữ">越</button>
+          <button class="pill-btn" id="themeBtn" onclick="toggleTheme()" title="切换明暗">昼</button>
+        </div>
+
+        <nav class="cat-nav" id="catNav"></nav>
+      </div>
+    </header>
+
+    <main class="feed">
+      <!-- Serene Centered Editorial Daily Calligraphy Card -->
+      <section class="hero-card">
+        <!-- 100% Original Minimalist Song-Dynasty Bamboo & Moon-Window Centerpiece -->
+        <svg class="hero-art" viewBox="0 0 180 116" width="168" height="108" fill="none">
+          <defs>
+            <radialGradient id="inkMoon" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#C9AB72" stop-opacity="0.22" />
+              <stop offset="70%" stop-color="#7CA092" stop-opacity="0.06" />
+              <stop offset="100%" stop-color="#C9AB72" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="90" cy="58" r="46" fill="url(#inkMoon)" />
+          <circle cx="90" cy="58" r="40" stroke="#C9AB72" stroke-opacity="0.45" stroke-width="1.2" />
+          <line x1="56" y1="58" x2="124" y2="58" stroke="#C9AB72" stroke-opacity="0.16" stroke-dasharray="2.5 3" />
+          <line x1="90" y1="24" x2="90" y2="92" stroke="#C9AB72" stroke-opacity="0.16" stroke-dasharray="2.5 3" />
+          <!-- Minimalist Bamboo Culm & Leaves -->
+          <path d="M77 98 Q82 64 89 19" stroke="#7CA092" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M97 99 Q102 70 108 32" stroke="#7CA092" stroke-opacity="0.48" stroke-width="1.7" stroke-linecap="round" />
+          <line x1="79" y1="71" x2="86" y2="70" stroke="#C9AB72" stroke-width="1.6" />
+          <line x1="83" y1="45" x2="90" y2="44" stroke="#C9AB72" stroke-width="1.6" />
+          <path d="M84 45 Q65 39 54 48 Q68 48 84 45 Z" fill="#7CA092" />
+          <path d="M84 45 Q70 29 62 25 Q73 37 84 45 Z" fill="#C9AB72" fill-opacity="0.72" />
+          <path d="M101 54 Q118 46 128 55 Q114 57 101 54 Z" fill="#7CA092" fill-opacity="0.75" />
+          <path d="M87 33 Q104 25 114 35 Q100 37 87 33 Z" fill="#C9AB72" fill-opacity="0.78" />
+          <!-- Tiny Cinnabar Seal -->
+          <rect x="116" y="76" width="12" height="12" rx="1.5" fill="#A8352E" />
+          <rect x="118" y="78" width="8" height="8" rx="0.8" stroke="#F7F1E3" stroke-opacity="0.7" stroke-width="0.8" />
         </svg>
-      </div>
-      <div>
-        <div class="brand-title">
-          <span id="headerTitle">Mặc Vận · 墨韵</span>
-          <span class="seal-badge">韵</span>
+
+        <div class="hero-caption" id="heroCaption">每日一帖 · 兰亭清韵</div>
+        <div class="hero-verse" id="heroVerse">宁静致远，淡泊明志。</div>
+        <div class="hero-source" id="heroSource">诸葛亮《诫子书》</div>
+
+        <div class="hero-footer">
+          <div class="icon-row">
+            <button class="ghost-icon" onclick="nextQuote()" title="换一句">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round" />
+                <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="ghost-icon" onclick="openCreateModal()" title="新建字帖">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v8M8 12h8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+          <button class="gold-action" onclick="practiceHeroQuote()" id="heroPracticeBtn">临摹此句</button>
         </div>
-        <div class="brand-sub" id="headerSub">Thư phòng luyện chữ Hán & Thư pháp trên ô 米字格</div>
+      </section>
+
+      <!-- Notebooks Header -->
+      <div class="section-head">
+        <span class="section-title" id="shelfHeading">我的字帖</span>
+        <button class="pill-btn" onclick="openCreateModal()" id="addBookSmall">+ 新建字帖</button>
       </div>
-    </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button class="btn" id="backBtn" style="display:none;" onclick="closeNotebook()">← Kệ vở</button>
-      <button class="btn" id="themeBtn" onclick="toggleTheme()">☀ 宣纸 Sáng</button>
-      <button class="btn btn-primary" id="newBookBtn" onclick="openCreateModal()">+ Tạo vở mới</button>
-    </div>
-  </header>
 
-  <!-- Library View -->
-  <main class="container" id="libraryView">
-    <section class="hero-card">
-      <!-- 100% Original Song-Dynasty Moon-Window & Celadon Bamboo SVG -->
-      <svg viewBox="0 0 140 140" width="118" height="118" style="flex-shrink:0;">
-        <defs>
-          <radialGradient id="moonGlow" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#C8A96E" stop-opacity="0.22" />
-            <stop offset="65%" stop-color="#6E9487" stop-opacity="0.06" />
-            <stop offset="100%" stop-color="#C8A96E" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="70" cy="70" r="62" fill="url(#moonGlow)" />
-        <circle cx="70" cy="70" r="54" fill="none" stroke="#C8A96E" stroke-opacity="0.6" stroke-width="1.8" />
-        <circle cx="70" cy="70" r="48" fill="none" stroke="#C8A96E" stroke-opacity="0.28" stroke-width="1" />
-        <line x1="28" y1="70" x2="112" y2="70" stroke="#C8A96E" stroke-opacity="0.18" stroke-dasharray="3 3" />
-        <line x1="70" y1="28" x2="70" y2="112" stroke="#C8A96E" stroke-opacity="0.18" stroke-dasharray="3 3" />
-        <!-- Celadon Bamboo -->
-        <path d="M54 118 Q60 76 68 24" stroke="#6E9487" stroke-width="3.6" stroke-linecap="round" fill="none" />
-        <path d="M78 120 Q84 82 92 38" stroke="#6E9487" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round" fill="none" />
-        <line x1="56" y1="84" x2="64" y2="83" stroke="#C8A96E" stroke-width="2" />
-        <line x1="61" y1="54" x2="69" y2="53" stroke="#C8A96E" stroke-width="2" />
-        <path d="M63 54 Q40 46 26 58 Q43 57 63 54 Z" fill="#6E9487" />
-        <path d="M63 54 Q46 34 36 30 Q49 44 63 54 Z" fill="#C8A96E" fill-opacity="0.72" />
-        <path d="M84 62 Q104 52 116 64 Q100 66 84 62 Z" fill="#6E9487" fill-opacity="0.82" />
-        <path d="M66 40 Q86 30 98 42 Q82 44 66 40 Z" fill="#C8A96E" fill-opacity="0.8" />
-        <!-- Cinnabar Seal -->
-        <rect x="96" y="92" width="16" height="16" rx="2" fill="#B83B33" />
-        <rect x="98.5" y="94.5" width="11" height="11" rx="1" fill="none" stroke="#FAF4E6" stroke-opacity="0.75" stroke-width="1" />
-      </svg>
-      <div style="flex:1;">
-        <div class="hero-label">
-          <span>NHẬT KÝ THƯ PHÁP · 每日一帖</span>
-          <button class="btn" style="padding:3px 9px; font-size:11px;" onclick="nextQuote()">↻ Đổi câu</button>
-        </div>
-        <div class="hero-quote" id="heroQuote">宁静致远，淡泊明志。</div>
-        <div class="hero-meaning" id="heroMeaning">Gia Cát Lượng · 《Giới Tử Thư》 — Tâm tĩnh lặng mới đi được xa, sống thanh đạm mới tỏ rõ chí hướng.</div>
-        <button class="btn btn-gold" onclick="practiceHeroQuote()">✎ Luyện tô câu này trên 米字格</button>
+      <!-- Clean Editorial Notebook Cards -->
+      <section class="books-grid" id="booksGrid"></section>
+    </main>
+
+    <!-- Scholarly Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-item active" onclick="activeCat='all';renderTabs();renderBooks();">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 10.5L12 4l9 6.5M5 9.5V20h14V9.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-i18n="navStudy">书房</span>
+        </button>
+        <button class="nav-item" onclick="quickOpenFirst()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M12 4v16M4 12h16" stroke-dasharray="2 2" />
+          </svg>
+          <span data-i18n="navDesk">书案</span>
+        </button>
+        <button class="nav-item" onclick="openCreateModal()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 8.5v7M8.5 12h7" stroke-linecap="round" />
+          </svg>
+          <span data-i18n="navNew">新建</span>
+        </button>
+        <button class="nav-item" onclick="toggleLang()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.5 12h17M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" />
+          </svg>
+          <span data-i18n="navLang">语言</span>
+        </button>
       </div>
-    </section>
+    </nav>
+  </div>
 
-    <div class="controls-row">
-      <input class="search-input" id="searchInput" placeholder="Tìm kiếm vở luyện chữ hoặc chữ Hán bên trong..." oninput="renderShelf()" />
-    </div>
+  <!-- ===== EDITOR SHELL (书案) ===== -->
+  <div class="editor-shell" id="editorShell">
+    <header class="editor-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="pill-btn" onclick="closeEditor()" id="backBtn">← 书房</button>
+        <strong id="editorBookTitle" style="font-size:16px; font-weight:500; letter-spacing:0.06em;"></strong>
+      </div>
 
-    <div class="tabs" id="catTabs"></div>
-    <div class="shelf-grid" id="shelfGrid"></div>
-  </main>
+      <div class="mode-group">
+        <button class="mode-btn active" id="modeWrite" onclick="setMode('write')">书写</button>
+        <button class="mode-btn" id="modeType" onclick="setMode('type')">打字</button>
+        <button class="mode-btn" id="modeErase" onclick="setMode('erase')">橡皮</button>
+      </div>
 
-  <!-- Editor View -->
-  <section class="editor-wrap" id="editorView">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="pill-btn" id="editorLangBtn" onclick="toggleLang()">越</button>
+        <button class="gold-action" onclick="exportPng()" id="exportBtn">导出图片</button>
+      </div>
+    </header>
+
     <div class="ribbon">
-      <button class="btn active" id="modeWrite" onclick="setMode('write')">✎ Viết tay</button>
-      <button class="btn" id="modeType" onclick="setMode('type')">⌨ Gõ chữ</button>
-      <button class="btn" id="modeErase" onclick="setMode('erase')">⌫ Tẩy</button>
+      <select class="ctrl-select" id="fontSelect" onchange="updatePageProp('font', this.value)"></select>
+      <button class="ctrl-btn" id="btnBold" onclick="toggleStyle('bold')"><b>B</b></button>
+      <button class="ctrl-btn" id="btnItalic" onclick="toggleStyle('italic')"><i>I</i></button>
+      <button class="ctrl-btn" id="btnUnderline" onclick="toggleStyle('underline')"><u>U</u></button>
+      <select class="ctrl-select" id="alignSelect" onchange="updatePageProp('align', this.value)"></select>
+      <select class="ctrl-select" id="opacitySelect" onchange="updatePageProp('opacity', parseFloat(this.value))"></select>
       <div class="sep"></div>
-      <select id="fontSelect" onchange="updatePageProp('font', this.value)">
-        <option value="'Noto Serif SC', serif">Văn Khải · 楷体</option>
-        <option value="'Ma Shan Zheng', cursive">Mã Thiện Chính · 马善政楷书</option>
-        <option value="'Zhi Mang Xing', cursive">Chí Mãng · 志莽行书</option>
-        <option value="'Liu Jian Mao Cao', cursive">Lưu Giang · 流江毛草</option>
-        <option value="'Long Cang', cursive">Long Tàng · 龙藏体</option>
-        <option value="'ZCOOL XiaoWei', serif">Tiểu Vi · 小薇宋体</option>
-      </select>
-      <button class="btn" id="btnBold" onclick="toggleStyle('bold')"><b>B</b></button>
-      <button class="btn" id="btnItalic" onclick="toggleStyle('italic')"><i>I</i></button>
-      <button class="btn" id="btnUnderline" onclick="toggleStyle('underline')"><u>U</u></button>
-      <select id="alignSelect" onchange="updatePageProp('align', this.value)">
-        <option value="left">Căn trái</option>
-        <option value="center">Căn giữa</option>
-        <option value="right">Căn phải</option>
-      </select>
-      <select id="opacitySelect" onchange="updatePageProp('opacity', parseFloat(this.value))" title="Độ mờ chữ mẫu">
-        <option value="1">Chữ đậm 100%</option>
-        <option value="0.3">Tô chữ mẫu 30%</option>
-        <option value="0.16">Mờ nhạt 16%</option>
-      </select>
+      <select class="ctrl-select" id="gridSelect" onchange="updatePageProp('grid', this.value)"></select>
+      <select class="ctrl-select" id="paperSelect" onchange="updatePageProp('paper', this.value)"></select>
       <div class="sep"></div>
-      <select id="gridSelect" onchange="updatePageProp('grid', this.value)">
-        <option value="mizi">Ô Mễ · 米字格</option>
-        <option value="tianzi">Ô Điền · 田字格</option>
-        <option value="huigong">Hồi Cung · 回宫格</option>
-        <option value="jiugong">Cửu Cung · 九宫格</option>
-        <option value="blank">Giấy trắng</option>
-      </select>
-      <select id="paperSelect" onchange="updatePageProp('paper', this.value)">
-        <option value="xuan">Giấy Tuyên · 宣纸</option>
-        <option value="aged">Cổ Thư · 古籍</option>
-        <option value="white">Trắng Sáng</option>
-        <option value="bamboo">Trúc Thanh</option>
-        <option value="dark">Ban Đêm</option>
-      </select>
+      <input type="range" id="brushSize" min="3" max="24" value="10" style="width:74px; accent-color:var(--gold);" />
+      <div id="inkDots" style="display:flex; gap:6px; align-items:center;"></div>
       <div class="sep"></div>
-      <span style="font-size:12px; color:var(--muted);">Nét:</span>
-      <input type="range" id="brushSize" min="3" max="24" value="10" style="width:78px;" />
-      <div id="colorSwatches" style="display:flex; gap:6px; align-items:center;"></div>
-      <div class="sep"></div>
-      <button class="btn" onclick="undoStroke()">↶ Hoàn tác</button>
-      <button class="btn" onclick="clearStrokes()">✕ Xóa nét</button>
-      <button class="btn btn-gold" onclick="exportPng()">↓ Xuất PNG</button>
+      <button class="ctrl-btn" onclick="undoStroke()" id="undoBtn">撤销</button>
+      <button class="ctrl-btn" onclick="clearStrokes()" id="clearBtn">清墨</button>
     </div>
 
-    <div class="workspace">
-      <aside class="sidebar">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:13px;">Danh sách trang</strong>
-          <button class="btn" style="padding:3px 8px; font-size:12px;" onclick="addPage()">+ Trang</button>
+    <div class="desk-body">
+      <aside class="page-rail">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:12.5px; color:var(--muted);" id="pagesLabel">页码</span>
+          <button class="ctrl-btn" style="height:26px; font-size:12px;" onclick="addPage()" id="addPageBtn">+ 新页</button>
         </div>
         <div id="pageList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </aside>
-      <div class="canvas-stage">
-        <div class="canvas-scroll">
+
+      <div class="paper-stage">
+        <div class="paper-scroll">
           <canvas id="paperCanvas" width="760" height="1060"></canvas>
         </div>
-        <div class="typing-dock" id="typingDock">
-          <textarea id="textInput" placeholder="Gõ hoặc dán chữ Hán vào đây — mỗi chữ tự động căn vào 1 ô 米字格 (Enter để xuống dòng)..." oninput="onTextTyped(this.value)"></textarea>
-          <button class="btn" onclick="insertTemplate()">Bài mẫu</button>
+        <div class="type-dock" id="typeDock">
+          <textarea id="textInput" oninput="onTextTyped(this.value)"></textarea>
+          <button class="ctrl-btn" onclick="insertTemplate()" id="tplBtn">插入范字</button>
         </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Create Notebook Modal -->
-  <div class="modal-bg" id="createModal">
-    <div class="modal">
-      <h3 style="font-size:17px;">Tạo vở luyện chữ mới · 新建字帖</h3>
-      <div>
-        <label>Tên vở notebook</label>
-        <input id="newTitle" placeholder="VD: Luyện Khải Thư HSK 3" />
+  <!-- ===== CREATE MODAL ===== -->
+  <div class="modal-mask" id="createModal" onclick="if(event.target===this) closeCreateModal()">
+    <div class="modal-box">
+      <h3 id="modalTitle">新建字帖</h3>
+      <div class="field">
+        <label id="lblName">字帖名称</label>
+        <input id="newTitle" />
       </div>
-      <div>
-        <label>Phân loại</label>
-        <select id="newCat">
-          <option>Luyện chữ</option>
-          <option>Từ vựng</option>
-          <option>Thơ văn</option>
-          <option>Ghi chép</option>
-        </select>
+      <div class="field">
+        <label id="lblCat">分类</label>
+        <select id="newCat"></select>
       </div>
-      <div>
-        <label>Màu bìa cổ điển</label>
-        <select id="newCover">
-          <option value="#8E2A2B">Chu Sa Đỏ (朱砂)</option>
-          <option value="#2B4C7E">Thanh Hoa Lam (青花)</option>
-          <option value="#2F5D50">Trúc Diệp Lục (竹叶)</option>
-          <option value="#2B2C30">Mặc Ngọc Đen (墨玉)</option>
-          <option value="#8A5A2B">Hổ Phách Nâu (琥珀)</option>
-        </select>
-      </div>
-      <div>
-        <label>Font thư pháp mặc định</label>
-        <select id="newFont">
-          <option value="'Noto Serif SC', serif">Văn Khải · 楷体</option>
-          <option value="'Ma Shan Zheng', cursive">Mã Thiện Chính · 马善政楷书</option>
-          <option value="'Zhi Mang Xing', cursive">Chí Mãng · 志莽行书</option>
-          <option value="'Liu Jian Mao Cao', cursive">Lưu Giang · 流江毛草</option>
-          <option value="'Long Cang', cursive">Long Tàng · 龙藏体</option>
-          <option value="'ZCOOL XiaoWei', serif">Tiểu Vi · 小薇宋体</option>
-        </select>
+      <div class="field">
+        <label id="lblFont">默认书法字体</label>
+        <select id="newFont"></select>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
-        <button class="btn" onclick="closeCreateModal()">Hủy</button>
-        <button class="btn btn-primary" onclick="createNotebook()">Tạo vở</button>
+        <button class="pill-btn" onclick="closeCreateModal()" id="cancelBtn">取消</button>
+        <button class="gold-action" onclick="createNotebook()" id="confirmCreateBtn">创建</button>
       </div>
     </div>
   </div>
 
   <script>
-    const QUOTES = [
-      { zh: '宁静致远，淡泊明志。', lines: '宁静致远\n淡泊明志\n厚德载物\n上善若水', meta: 'Gia Cát Lượng · 《Giới Tử Thư》 — Tâm tĩnh lặng mới đi được xa, sống thanh đạm mới tỏ rõ chí hướng.', font: "'Noto Serif SC', serif" },
-      { zh: '行到水穷处，坐看云起时。', lines: '行到水穷处\n坐看云起时\n终南别业\n王维诗选', meta: 'Vương Duy · 《Chung Nam Biệt Nghiệp》 — Đi đến nơi nước cạn, ngồi ngắm lúc mây trắng dâng lên.', font: "'Zhi Mang Xing', cursive" },
-      { zh: '清风两袖朝天去，明月一轮照我心。', lines: '清风明月\n高山流水\n兰亭雅集\n惠风和畅', meta: 'Thư Pháp Cổ Đề · 宋韵清风 — Gió mát trăng thanh, giữ trọn cốt cách thanh cao trong từng nét bút.', font: "'Ma Shan Zheng', cursive" }
-    ];
+    const I18N = {
+      zh: {
+        brand: '墨韵',
+        title: '墨韵 · 书法临帖与米字格笔记本',
+        search: '搜索字帖、诗词或汉字…',
+        langSwitch: '越',
+        themeLight: '昼',
+        themeDark: '夜',
+        cats: { all: '推荐', pinned: '置顶', practice: '临帖', poem: '诗词', vocab: '词汇', note: '笔记' },
+        heroCaption: '每日一帖 · 宋韵书房',
+        heroPractice: '临摹此句',
+        shelfHeading: '我的字帖',
+        addBookSmall: '+ 新建字帖',
+        navStudy: '书房', navDesk: '书案', navNew: '新建', navLang: '越语',
+        back: '← 书房',
+        modeWrite: '书写', modeType: '打字', modeErase: '橡皮',
+        exportPng: '导出图片',
+        aligns: { left: '左对齐', center: '居中', right: '右对齐' },
+        opacities: { '1': '实字 100%', '0.3': '描红 30%', '0.16': '淡影 16%' },
+        grids: { mizi: '米字格', tianzi: '田字格', huigong: '回宫格', jiugong: '九宫格', blank: '素白纸' },
+        papers: { xuan: '宣纸', aged: '古籍', white: '素白', bamboo: '竹青', dark: '暗墨' },
+        fonts: [
+          ["'Noto Serif SC', serif", '文楷 · 楷书'],
+          ["'Ma Shan Zheng', cursive", '马善政 · 毛笔楷'],
+          ["'Zhi Mang Xing', cursive", '志莽 · 行书'],
+          ["'Liu Jian Mao Cao', cursive", '流江 · 草书'],
+          ["'Long Cang', cursive", '龙藏 · 行楷'],
+          ["'ZCOOL XiaoWei', serif", '小薇 · 宋体']
+        ],
+        undo: '撤销', clear: '清墨', pages: '页码', addPage: '+ 新页',
+        pagePrefix: '第', pageSuffix: '页', charUnit: '字', strokeUnit: '笔',
+        typePlaceholder: '在此输入或粘贴汉字，每字自动居中落入米字格（回车换行）…',
+        insertTpl: '插入范字',
+        modalTitle: '新建字帖', lblName: '字帖名称', namePh: '例：楷书基础临帖',
+        lblCat: '分类', lblFont: '默认书法字体', cancel: '取消', create: '创建',
+        defaultTitle: '无题字帖', emptyExcerpt: '轻触进入书案，提笔临摹或键入汉字…',
+        confirmDelete: '确定删除此字帖？',
+        quotes: [
+          { zh: '宁静致远，淡泊明志。', src: '诸葛亮《诫子书》', lines: '宁静致远\n淡泊明志\n厚德载物\n上善若水', font: "'Noto Serif SC', serif" },
+          { zh: '行到水穷处，坐看云起时。', src: '王维《终南别业》', lines: '行到水穷处\n坐看云起时\n终南别业\n清风明月', font: "'Zhi Mang Xing', cursive" },
+          { zh: '春眠不觉晓，处处闻啼鸟。', src: '孟浩然《春晓》', lines: '春晓\n春眠不觉晓\n处处闻啼鸟\n夜来风雨声', font: "'Ma Shan Zheng', cursive" }
+        ]
+      },
+      vi: {
+        brand: 'Mặc Vận',
+        title: 'Mặc Vận · Thư Phòng Luyện Chữ Hán Ô Mễ',
+        search: 'Tìm vở luyện chữ, thơ văn hoặc chữ Hán…',
+        langSwitch: '中',
+        themeLight: 'Sáng',
+        themeDark: 'Tối',
+        cats: { all: 'Đề xuất', pinned: 'Đã ghim', practice: 'Luyện chữ', poem: 'Thơ văn', vocab: 'Từ vựng', note: 'Ghi chép' },
+        heroCaption: 'NHẬT KÝ THƯ PHÁP · THƯ PHÒNG',
+        heroPractice: 'Luyện tô câu này',
+        shelfHeading: 'Tập vở của tôi',
+        addBookSmall: '+ Tạo vở mới',
+        navStudy: 'Thư phòng', navDesk: 'Bàn viết', navNew: 'Tạo mới', navLang: '中文',
+        back: '← Thư phòng',
+        modeWrite: 'Viết tay', modeType: 'Gõ chữ', modeErase: 'Tẩy',
+        exportPng: 'Xuất PNG',
+        aligns: { left: 'Căn trái', center: 'Căn giữa', right: 'Căn phải' },
+        opacities: { '1': 'Chữ đậm 100%', '0.3': 'Tô mẫu 30%', '0.16': 'Mờ nhạt 16%' },
+        grids: { mizi: 'Ô Mễ (米字格)', tianzi: 'Ô Điền (田字格)', huigong: 'Hồi Cung', jiugong: 'Cửu Cung', blank: 'Giấy trắng' },
+        papers: { xuan: 'Giấy Tuyên', aged: 'Cổ Thư', white: 'Trắng Sáng', bamboo: 'Trúc Thanh', dark: 'Ban Đêm' },
+        fonts: [
+          ["'Noto Serif SC', serif", 'Văn Khải (Khải Thư)'],
+          ["'Ma Shan Zheng', cursive", 'Mã Thiện Chính (Bút Lông)'],
+          ["'Zhi Mang Xing', cursive", 'Chí Mãng (Hành Thư)'],
+          ["'Liu Jian Mao Cao', cursive", 'Lưu Giang (Thảo Thư)'],
+          ["'Long Cang', cursive", 'Long Tàng (Hành Khải)'],
+          ["'ZCOOL XiaoWei', serif", 'Tiểu Vi (Tống Thể)']
+        ],
+        undo: 'Hoàn tác', clear: 'Xóa nét', pages: 'Trang', addPage: '+ Trang',
+        pagePrefix: 'Trang ', pageSuffix: '', charUnit: 'chữ', strokeUnit: 'nét',
+        typePlaceholder: 'Gõ hoặc dán chữ Hán vào đây — mỗi chữ tự động căn vào 1 ô 米字格 (Enter để xuống dòng)…',
+        insertTpl: 'Bài mẫu',
+        modalTitle: 'Tạo vở luyện chữ mới', lblName: 'Tên vở', namePh: 'VD: Luyện Khải Thư HSK',
+        lblCat: 'Phân loại', lblFont: 'Font thư pháp mặc định', cancel: 'Hủy', create: 'Tạo vở',
+        defaultTitle: 'Vở luyện chữ mới', emptyExcerpt: 'Chạm để mở bàn viết, luyện bút lông hoặc gõ chữ Hán…',
+        confirmDelete: 'Bạn chắc chắn muốn xóa cuốn vở này?',
+        quotes: [
+          { zh: '宁静致远，淡泊明志。', src: 'Gia Cát Lượng · Giới Tử Thư', lines: '宁静致远\n淡泊明志\n厚德载物\n上善若水', font: "'Noto Serif SC', serif" },
+          { zh: '行到水穷处，坐看云起时。', src: 'Vương Duy · Chung Nam Biệt Nghiệp', lines: '行到水穷处\n坐看云起时\n终南别业\n清风明月', font: "'Zhi Mang Xing', cursive" },
+          { zh: '春眠不觉晓，处处闻啼鸟。', src: 'Mạnh Hạo Nhiên · Xuân Hiểu', lines: '春晓\n春眠不觉晓\n处处闻啼鸟\n夜来风雨声', font: "'Ma Shan Zheng', cursive" }
+        ]
+      }
+    };
 
     const PAPERS = {
       xuan:   { bg: '#FAF5E8', line: '#B8423A', guide: '#D9958E', ink: '#1C1917' },
       aged:   { bg: '#F1E4CA', line: '#A23E32', guide: '#C98B7C', ink: '#2A1C11' },
       white:  { bg: '#FFFFFF', line: '#CC4444', guide: '#E5A0A0', ink: '#111111' },
       bamboo: { bg: '#EEF4EB', line: '#47825E', guide: '#9AC2A7', ink: '#19281E' },
-      dark:   { bg: '#1E1E22', line: '#8C4646', guide: '#5A3333', ink: '#EBE4D6' }
+      dark:   { bg: '#1B1B19', line: '#7E4540', guide: '#4E312E', ink: '#E8E2D5' }
     };
+    const INKS = ['#1C1917', '#A8352E', '#214E82', '#265E46', '#6B4226', '#E8E2D5'];
 
-    const INKS = ['#1C1917', '#B82925', '#1E4E8C', '#215E42', '#6B4226', '#EBE4D6'];
-    const CATS = [
-      ['Tất cả', '全部'], ['Đã ghim', '置顶'], ['Luyện chữ', '临帖'],
-      ['Từ vựng', '词汇'], ['Thơ văn', '诗词'], ['Ghi chép', '笔记']
-    ];
-
+    let lang = localStorage.getItem('moyun_lang') || 'zh';
+    let activeCat = 'all';
     let quoteIdx = 0;
-    let activeCat = 'Tất cả';
-    let notebooks = JSON.parse(localStorage.getItem('macvan_web_books_v2') || 'null') || [
-      {
-        id: 'nb1', title: 'Luyện Chữ Khải Thư · 楷书字帖', category: 'Luyện chữ',
-        cover: '#8E2A2B', pinned: true, font: "'Noto Serif SC', serif",
-        pages: [
-          { title: 'Bài 1 · 永字八法', text: '永永永永永永永永\n侧勒努趯策掠啄磔\n天地玄黄宇宙洪荒\n日月盈昃辰宿列张', font: "'Noto Serif SC', serif", opacity: 0.3, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] },
-          { title: 'Bài 2 · Tự luyện', text: '', font: "'Ma Shan Zheng', cursive", opacity: 1, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] }
-        ]
-      },
-      {
-        id: 'nb2', title: 'Thơ Đường Hành Thư · 唐诗行书', category: 'Thơ văn',
-        cover: '#2B4C7E', pinned: false, font: "'Zhi Mang Xing', cursive",
-        pages: [
-          { title: '静夜思 · 李白', text: '静夜思\n床前明月光\n疑是地上霜\n举头望明月\n低头思故乡', font: "'Zhi Mang Xing', cursive", opacity: 1, grid: 'mizi', paper: 'aged', align: 'center', bold: false, italic: false, underline: false, color: '#2A1C11', strokes: [] }
-        ]
-      }
-    ];
-
     let activeBookId = null;
     let activePageIdx = 0;
     let mode = 'write';
@@ -759,121 +979,220 @@
     let drawing = false;
     let currentStroke = null;
 
+    let notebooks = JSON.parse(localStorage.getItem('moyun_books_v21') || 'null') || [
+      {
+        id: 'nb1', title: '楷书永字八法帖', catKey: 'practice', pinned: true,
+        font: "'Noto Serif SC', serif",
+        pages: [
+          { text: '永永永永永永永永\n侧勒努趯策掠啄磔\n天地玄黄宇宙洪荒\n日月盈昃辰宿列张', font: "'Noto Serif SC', serif", opacity: 0.3, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] },
+          { text: '', font: "'Ma Shan Zheng', cursive", opacity: 1, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] }
+        ]
+      },
+      {
+        id: 'nb2', title: '唐诗行书手札', catKey: 'poem', pinned: false,
+        font: "'Zhi Mang Xing', cursive",
+        pages: [
+          { text: '静夜思\n床前明月光\n疑是地上霜\n举头望明月\n低头思故乡', font: "'Zhi Mang Xing', cursive", opacity: 1, grid: 'mizi', paper: 'aged', align: 'center', bold: false, italic: false, underline: false, color: '#2A1C11', strokes: [] }
+        ]
+      }
+    ];
+
     const canvas = document.getElementById('paperCanvas');
     const ctx = canvas.getContext('2d');
+    const t = () => I18N[lang];
 
     function save() {
-      localStorage.setItem('macvan_web_books_v2', JSON.stringify(notebooks));
+      localStorage.setItem('moyun_books_v21', JSON.stringify(notebooks));
     }
 
-    function toggleTheme() {
-      document.body.classList.toggle('light');
-      const isLight = document.body.classList.contains('light');
-      document.getElementById('themeBtn').textContent = isLight ? '☾ 玄墨 Tối' : '☀ 宣纸 Sáng';
-    }
-
-    function nextQuote() {
-      quoteIdx = (quoteIdx + 1) % QUOTES.length;
-      const q = QUOTES[quoteIdx];
-      const el = document.getElementById('heroQuote');
-      el.textContent = q.zh;
-      el.style.fontFamily = q.font;
-      document.getElementById('heroMeaning').textContent = q.meta;
-    }
-
-    function practiceHeroQuote() {
-      const q = QUOTES[quoteIdx];
-      const nb = {
-        id: 'nb_' + Date.now(),
-        title: 'Luyện帖 · ' + q.zh.slice(0, 6),
-        category: 'Luyện chữ',
-        cover: '#2F5D50',
-        pinned: false,
-        font: q.font,
-        pages: [{ title: q.meta.split('—')[0], text: q.lines, font: q.font, opacity: 0.3, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] }]
-      };
-      notebooks.unshift(nb);
-      save();
-      openNotebook(nb.id);
-    }
-
-    function sealForFont(f) {
+    function sealChar(f) {
       if (f.includes('Zhi Mang') || f.includes('Long Cang')) return '行';
       if (f.includes('Liu Jian')) return '草';
       if (f.includes('XiaoWei')) return '宋';
       return '楷';
     }
 
+    function toggleLang() {
+      lang = lang === 'zh' ? 'vi' : 'zh';
+      localStorage.setItem('moyun_lang', lang);
+      applyI18n();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      updateThemeLabel();
+    }
+
+    function updateThemeLabel() {
+      const isLight = document.body.classList.contains('light');
+      document.getElementById('themeBtn').textContent = isLight ? t().themeDark : t().themeLight;
+    }
+
+    function applyI18n() {
+      const L = t();
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'vi';
+      document.title = L.title;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (L[k]) el.textContent = L[k];
+      });
+      document.getElementById('searchInput').placeholder = L.search;
+      document.getElementById('langBtn').textContent = L.langSwitch;
+      document.getElementById('editorLangBtn').textContent = L.langSwitch;
+      updateThemeLabel();
+
+      document.getElementById('heroCaption').textContent = L.heroCaption;
+      document.getElementById('heroPracticeBtn').textContent = L.heroPractice;
+      document.getElementById('shelfHeading').textContent = L.shelfHeading;
+      document.getElementById('addBookSmall').textContent = L.addBookSmall;
+
+      document.getElementById('backBtn').textContent = L.back;
+      document.getElementById('modeWrite').textContent = L.modeWrite;
+      document.getElementById('modeType').textContent = L.modeType;
+      document.getElementById('modeErase').textContent = L.modeErase;
+      document.getElementById('exportBtn').textContent = L.exportPng;
+      document.getElementById('undoBtn').textContent = L.undo;
+      document.getElementById('clearBtn').textContent = L.clear;
+      document.getElementById('pagesLabel').textContent = L.pages;
+      document.getElementById('addPageBtn').textContent = L.addPage;
+      document.getElementById('textInput').placeholder = L.typePlaceholder;
+      document.getElementById('tplBtn').textContent = L.insertTpl;
+
+      document.getElementById('modalTitle').textContent = L.modalTitle;
+      document.getElementById('lblName').textContent = L.lblName;
+      document.getElementById('newTitle').placeholder = L.namePh;
+      document.getElementById('lblCat').textContent = L.lblCat;
+      document.getElementById('lblFont').textContent = L.lblFont;
+      document.getElementById('cancelBtn').textContent = L.cancel;
+      document.getElementById('confirmCreateBtn').textContent = L.create;
+
+      // Populate selects
+      const fontHtml = L.fonts.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+      document.getElementById('fontSelect').innerHTML = fontHtml;
+      document.getElementById('newFont').innerHTML = fontHtml;
+      document.getElementById('alignSelect').innerHTML = Object.entries(L.aligns).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+      document.getElementById('opacitySelect').innerHTML = Object.entries(L.opacities).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+      document.getElementById('gridSelect').innerHTML = Object.entries(L.grids).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+      document.getElementById('paperSelect').innerHTML = Object.entries(L.papers).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+      document.getElementById('newCat').innerHTML = ['practice', 'poem', 'vocab', 'note'].map(k => `<option value="${k}">${L.cats[k]}</option>`).join('');
+
+      renderHero();
+      renderTabs();
+      renderBooks();
+      if (activeBookId) {
+        syncToolbar();
+        renderPageList();
+      }
+    }
+
+    function renderHero() {
+      const q = t().quotes[quoteIdx % t().quotes.length];
+      const v = document.getElementById('heroVerse');
+      v.textContent = q.zh;
+      v.style.fontFamily = q.font;
+      document.getElementById('heroSource').textContent = q.src;
+    }
+
+    function nextQuote() {
+      quoteIdx = (quoteIdx + 1) % t().quotes.length;
+      renderHero();
+    }
+
+    function practiceHeroQuote() {
+      const q = t().quotes[quoteIdx % t().quotes.length];
+      const nb = {
+        id: 'nb_' + Date.now(),
+        title: q.zh.slice(0, 6),
+        catKey: 'practice',
+        pinned: false,
+        font: q.font,
+        pages: [{ text: q.lines, font: q.font, opacity: 0.3, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] }]
+      };
+      notebooks.unshift(nb);
+      save();
+      openEditor(nb.id);
+    }
+
     function renderTabs() {
-      const el = document.getElementById('catTabs');
-      el.innerHTML = CATS.map(([vi, zh]) =>
-        `<button class="tab ${activeCat === vi ? 'active' : ''}" onclick="activeCat='${vi}';renderTabs();renderShelf();">${vi} · ${zh}</button>`
+      const cats = t().cats;
+      document.getElementById('catNav').innerHTML = Object.entries(cats).map(([k, label]) =>
+        `<button class="cat-tab ${activeCat === k ? 'active' : ''}" onclick="activeCat='${k}';renderTabs();renderBooks();">${label}</button>`
       ).join('');
     }
 
-    function renderShelf() {
+    function renderBooks() {
+      const L = t();
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const list = notebooks.filter(nb => {
-        const catOk = activeCat === 'Tất cả' ? true : activeCat === 'Đã ghim' ? nb.pinned : nb.category === activeCat;
+        const catOk = activeCat === 'all' ? true : activeCat === 'pinned' ? nb.pinned : nb.catKey === activeCat;
         const qOk = !q || nb.title.toLowerCase().includes(q) || nb.pages.some(p => (p.text || '').toLowerCase().includes(q));
         return catOk && qOk;
       }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
-      document.getElementById('shelfGrid').innerHTML = list.map(nb => `
-        <div class="book-card" onclick="openNotebook('${nb.id}')">
-          <div class="book-cover" style="background:linear-gradient(135deg, ${nb.cover}, ${nb.cover}cc);">
-            <div class="book-spine"><div class="stitch"></div><div class="stitch"></div><div class="stitch"></div><div class="stitch"></div></div>
-            <div class="book-actions" onclick="event.stopPropagation()">
-              <button class="icon-mini" title="Ghim" onclick="togglePin('${nb.id}')">${nb.pinned ? '★' : '☆'}</button>
-              <button class="icon-mini" title="Xóa" onclick="deleteBook('${nb.id}')">✕</button>
+      document.getElementById('booksGrid').innerHTML = list.map(nb => {
+        const firstText = (nb.pages[0]?.text || '').replace(/\n/g, '　').trim();
+        const gridName = L.grids[nb.pages[0]?.grid || 'mizi'];
+        return `
+          <article class="nb-card" onclick="openEditor('${nb.id}')">
+            <div class="nb-top">
+              <div class="nb-meta-left">
+                <span class="nb-tag">${L.cats[nb.catKey] || L.cats.practice}</span>
+                <span>${gridName}</span>
+              </div>
+              <div class="nb-badges">
+                <span class="circle-char seal">${sealChar(nb.font)}</span>
+                <span class="circle-char">米</span>
+              </div>
             </div>
-            <div class="cartouche">
-              <div class="cartouche-title" style="font-family:${nb.font};">${nb.title}</div>
-              <div class="cartouche-sub">米字格 · ${nb.pages.length} trang</div>
-              <span class="seal-badge">${sealForFont(nb.font)}</span>
+            <div class="nb-title" style="font-family:${nb.font};">${nb.title}</div>
+            <div class="nb-excerpt">${firstText || L.emptyExcerpt}</div>
+            <div class="nb-bottom">
+              <span>${nb.pages.length} ${lang === 'zh' ? '页' : 'trang'}</span>
+              <div class="icon-row" onclick="event.stopPropagation()">
+                <button class="ghost-icon" style="width:28px;height:28px;" onclick="togglePin('${nb.id}')" title="Pin">${nb.pinned ? '★' : '☆'}</button>
+                <button class="ghost-icon" style="width:28px;height:28px;" onclick="deleteBook('${nb.id}')" title="Delete">✕</button>
+              </div>
             </div>
-          </div>
-          <div class="book-meta">
-            <div class="book-meta-row">
-              <span class="cat-pill">${nb.category}</span>
-              <span style="font-size:12px; color:var(--muted);">${nb.pages.length} trang</span>
-            </div>
-          </div>
-        </div>
-      `).join('');
+          </article>
+        `;
+      }).join('');
+    }
+
+    function quickOpenFirst() {
+      if (notebooks.length) openEditor(notebooks[0].id);
+      else openCreateModal();
     }
 
     function togglePin(id) {
       const nb = notebooks.find(b => b.id === id);
-      if (nb) { nb.pinned = !nb.pinned; save(); renderShelf(); }
+      if (nb) { nb.pinned = !nb.pinned; save(); renderBooks(); }
     }
 
     function deleteBook(id) {
-      if (!confirm('Xóa cuốn vở này?')) return;
+      if (!confirm(t().confirmDelete)) return;
       notebooks = notebooks.filter(b => b.id !== id);
       save();
-      renderShelf();
+      renderBooks();
     }
 
     function openCreateModal() { document.getElementById('createModal').classList.add('open'); }
     function closeCreateModal() { document.getElementById('createModal').classList.remove('open'); }
     function createNotebook() {
-      const title = document.getElementById('newTitle').value.trim() || 'Vở luyện viết mới';
+      const title = document.getElementById('newTitle').value.trim() || t().defaultTitle;
       const font = document.getElementById('newFont').value;
       const nb = {
         id: 'nb_' + Date.now(),
         title,
-        category: document.getElementById('newCat').value,
-        cover: document.getElementById('newCover').value,
+        catKey: document.getElementById('newCat').value,
         pinned: false,
         font,
-        pages: [{ title: 'Trang 1', text: '', font, opacity: 1, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] }]
+        pages: [{ text: '', font, opacity: 1, grid: 'mizi', paper: 'xuan', align: 'left', bold: false, italic: false, underline: false, color: '#1C1917', strokes: [] }]
       };
       notebooks.unshift(nb);
       save();
       closeCreateModal();
       document.getElementById('newTitle').value = '';
-      openNotebook(nb.id);
+      openEditor(nb.id);
     }
 
     function getPage() {
@@ -881,30 +1200,24 @@
       return nb ? nb.pages[activePageIdx] : null;
     }
 
-    function openNotebook(id) {
+    function openEditor(id) {
       activeBookId = id;
       activePageIdx = 0;
       const nb = notebooks.find(b => b.id === id);
-      document.getElementById('libraryView').style.display = 'none';
-      document.getElementById('editorView').classList.add('open');
-      document.getElementById('backBtn').style.display = 'inline-flex';
-      document.getElementById('newBookBtn').style.display = 'none';
-      document.getElementById('headerTitle').textContent = nb.title;
-      document.getElementById('headerSub').textContent = `${nb.category} · ${nb.pages.length} trang`;
+      document.getElementById('libraryShell').style.display = 'none';
+      document.getElementById('editorShell').classList.add('open');
+      document.getElementById('editorBookTitle').textContent = nb.title;
       syncToolbar();
       renderPageList();
+      renderInkDots();
       renderCanvas();
     }
 
-    function closeNotebook() {
+    function closeEditor() {
       activeBookId = null;
-      document.getElementById('libraryView').style.display = 'block';
-      document.getElementById('editorView').classList.remove('open');
-      document.getElementById('backBtn').style.display = 'none';
-      document.getElementById('newBookBtn').style.display = 'inline-flex';
-      document.getElementById('headerTitle').textContent = 'Mặc Vận · 墨韵';
-      document.getElementById('headerSub').textContent = 'Thư phòng luyện chữ Hán & Thư pháp trên ô 米字格';
-      renderShelf();
+      document.getElementById('libraryShell').style.display = 'block';
+      document.getElementById('editorShell').classList.remove('open');
+      renderBooks();
     }
 
     function setMode(m) {
@@ -912,7 +1225,7 @@
       ['write', 'type', 'erase'].forEach(k => {
         document.getElementById('mode' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === m);
       });
-      document.getElementById('typingDock').style.display = m === 'type' ? 'flex' : 'none';
+      document.getElementById('typeDock').classList.toggle('open', m === 'type');
       canvas.style.cursor = m === 'type' ? 'text' : 'crosshair';
     }
 
@@ -932,11 +1245,12 @@
     }
 
     function renderPageList() {
+      const L = t();
       const nb = notebooks.find(b => b.id === activeBookId);
       document.getElementById('pageList').innerHTML = nb.pages.map((p, i) => `
-        <div class="page-item ${i === activePageIdx ? 'active' : ''}" onclick="activePageIdx=${i};syncToolbar();renderPageList();renderCanvas();">
-          <strong>Trang ${i + 1}</strong>
-          <div style="color:var(--muted); margin-top:3px;">${(p.text || '').replace(/\s/g,'').length} chữ · ${p.strokes.length} nét</div>
+        <div class="page-thumb ${i === activePageIdx ? 'active' : ''}" onclick="activePageIdx=${i};syncToolbar();renderPageList();renderCanvas();">
+          <div style="font-weight:500;">${L.pagePrefix}${i + 1}${L.pageSuffix}</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:3px;">${(p.text || '').replace(/\s/g,'').length} ${L.charUnit} · ${p.strokes.length} ${L.strokeUnit}</div>
         </div>
       `).join('');
     }
@@ -944,7 +1258,7 @@
     function addPage() {
       const nb = notebooks.find(b => b.id === activeBookId);
       const cur = getPage();
-      nb.pages.push({ title: 'Trang ' + (nb.pages.length + 1), text: '', font: cur.font, opacity: 1, grid: cur.grid, paper: cur.paper, align: 'left', bold: false, italic: false, underline: false, color: PAPERS[cur.paper].ink, strokes: [] });
+      nb.pages.push({ text: '', font: cur.font, opacity: 1, grid: cur.grid, paper: cur.paper, align: 'left', bold: false, italic: false, underline: false, color: PAPERS[cur.paper].ink, strokes: [] });
       activePageIdx = nb.pages.length - 1;
       save();
       syncToolbar();
@@ -959,7 +1273,7 @@
       if (key === 'paper') {
         p.color = PAPERS[val].ink;
         brushColor = PAPERS[val].ink;
-        renderSwatches();
+        renderInkDots();
       }
       save();
       renderCanvas();
@@ -1013,14 +1327,14 @@
 
     function exportPng() {
       const a = document.createElement('a');
-      a.download = `MacVan_Trang_${activePageIdx + 1}.png`;
+      a.download = `MoYun_Page_${activePageIdx + 1}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
     }
 
-    function renderSwatches() {
-      document.getElementById('colorSwatches').innerHTML = INKS.map(c =>
-        `<div class="swatch ${brushColor === c ? 'active' : ''}" style="background:${c};" onclick="brushColor='${c}'; if(mode==='type') updatePageProp('color','${c}'); renderSwatches();"></div>`
+    function renderInkDots() {
+      document.getElementById('inkDots').innerHTML = INKS.map(c =>
+        `<div class="dot ${brushColor === c ? 'active' : ''}" style="background:${c};" onclick="brushColor='${c}'; if(mode==='type') updatePageProp('color','${c}'); renderInkDots();"></div>`
       ).join('');
     }
 
@@ -1032,30 +1346,26 @@
 
       ctx.fillStyle = theme.bg;
       ctx.fillRect(0, 0, W, H);
-
-      // Outer ornamental border
       ctx.strokeStyle = theme.guide;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(18, 18, W - 36, H - 36);
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
 
       const cols = 8, rows = 10;
-      const padX = 46, topY = 66, botY = 46;
-      const cell = Math.min((W - padX * 2) / cols, (H - topY - botY) / rows);
+      const padX = 48, padY = 56;
+      const cell = Math.min((W - padX * 2) / cols, (H - padY * 2) / rows);
       const startX = (W - cell * cols) / 2;
-      const startY = topY + (H - topY - botY - cell * rows) / 2;
+      const startY = (H - cell * rows) / 2;
 
-      // Grid
       if (p.grid !== 'blank') {
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const x = startX + c * cell, y = startY + r * cell;
             ctx.save();
             ctx.strokeStyle = theme.line;
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1.2;
             ctx.strokeRect(x, y, cell, cell);
-
             ctx.strokeStyle = theme.guide;
-            ctx.lineWidth = 0.9;
+            ctx.lineWidth = 0.85;
             ctx.setLineDash([4, 3]);
             if (p.grid === 'mizi' || p.grid === 'tianzi') {
               ctx.beginPath();
@@ -1082,7 +1392,6 @@
         }
       }
 
-      // Typed Chinese text aligned into cells
       if (p.text) {
         const lines = [];
         p.text.split('\n').forEach(para => {
@@ -1095,7 +1404,6 @@
         ctx.font = `${p.italic ? 'italic ' : ''}${p.bold ? 'bold ' : ''}${Math.round(cell * 0.76)}px ${p.font}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-
         lines.slice(0, rows).forEach((line, r) => {
           const offset = p.align === 'center' ? Math.floor((cols - line.length) / 2) : p.align === 'right' ? (cols - line.length) : 0;
           for (let i = 0; i < line.length; i++) {
@@ -1104,15 +1412,12 @@
             const cx = startX + (offset + i + 0.5) * cell;
             const cy = startY + (r + 0.53) * cell;
             ctx.fillText(ch, cx, cy);
-            if (p.underline) {
-              ctx.fillRect(startX + (offset + i + 0.14) * cell, startY + (r + 0.9) * cell, cell * 0.72, 2);
-            }
+            if (p.underline) ctx.fillRect(startX + (offset + i + 0.14) * cell, startY + (r + 0.9) * cell, cell * 0.72, 2);
           }
         });
         ctx.restore();
       }
 
-      // Draw ink strokes with velocity-based calligraphy tapering
       const allStrokes = currentStroke ? [...p.strokes, currentStroke] : p.strokes;
       allStrokes.forEach(s => {
         if (!s.pts.length) return;
@@ -1155,11 +1460,7 @@
       if (mode === 'type') return;
       canvas.setPointerCapture(e.pointerId);
       const pt = canvasCoords(e);
-      if (mode === 'erase') {
-        eraseAt(pt.x, pt.y);
-        drawing = true;
-        return;
-      }
+      if (mode === 'erase') { eraseAt(pt.x, pt.y); drawing = true; return; }
       drawing = true;
       currentStroke = { color: brushColor, size: parseFloat(document.getElementById('brushSize').value), pts: [pt] };
       renderCanvas();
@@ -1168,14 +1469,8 @@
     canvas.addEventListener('pointermove', e => {
       if (!drawing) return;
       const pt = canvasCoords(e);
-      if (mode === 'erase') {
-        eraseAt(pt.x, pt.y);
-        return;
-      }
-      if (currentStroke) {
-        currentStroke.pts.push(pt);
-        renderCanvas();
-      }
+      if (mode === 'erase') { eraseAt(pt.x, pt.y); return; }
+      if (currentStroke) { currentStroke.pts.push(pt); renderCanvas(); }
     });
 
     canvas.addEventListener('pointerup', () => {
@@ -1196,16 +1491,10 @@
       if (!p) return;
       const before = p.strokes.length;
       p.strokes = p.strokes.filter(s => !s.pts.some(pt => Math.hypot(pt.x - x, pt.y - y) < 22));
-      if (p.strokes.length !== before) {
-        save();
-        renderPageList();
-        renderCanvas();
-      }
+      if (p.strokes.length !== before) { save(); renderPageList(); renderCanvas(); }
     }
 
-    renderTabs();
-    renderShelf();
-    renderSwatches();
+    applyI18n();
     document.fonts.ready.then(() => { if (activeBookId) renderCanvas(); });
   </script>
 </body>
