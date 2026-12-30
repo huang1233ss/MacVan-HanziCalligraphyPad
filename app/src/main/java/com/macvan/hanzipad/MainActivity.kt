@@ -21,15 +21,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MacVanTheme {
-                MacVanApp()
+            var isDarkTheme by remember { mutableStateOf(true) }
+            MacVanTheme(darkTheme = isDarkTheme) {
+                MacVanApp(
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = { isDarkTheme = !isDarkTheme }
+                )
             }
         }
     }
 }
 
 @Composable
-fun MacVanApp() {
+fun MacVanApp(
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit
+) {
     val context = LocalContext.current
     val repository = remember { NotebookRepository(context) }
 
@@ -57,6 +64,8 @@ fun MacVanApp() {
     } else {
         NotebookLibraryScreen(
             notebooks = notebooks,
+            isDarkTheme = isDarkTheme,
+            onToggleTheme = onToggleTheme,
             onOpenNotebook = { nb -> activeNotebookId = nb.id },
             onCreateNotebook = { created ->
                 persist(listOf(created) + notebooks)

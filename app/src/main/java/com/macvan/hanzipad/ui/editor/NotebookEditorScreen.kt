@@ -31,8 +31,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.filled.FormatAlignRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.filled.ViewSidebar
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Brush
@@ -46,11 +48,9 @@ import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatUnderlined
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ViewSidebar
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.DropdownMenu
@@ -100,6 +100,7 @@ import com.macvan.hanzipad.model.PageDocument
 import com.macvan.hanzipad.model.PaperTheme
 import com.macvan.hanzipad.model.TextAlignMode
 import com.macvan.hanzipad.ui.canvas.CalligraphyPageView
+import com.macvan.hanzipad.ui.theme.LocalCulturalPalette
 import com.macvan.hanzipad.util.FontRegistry
 import com.macvan.hanzipad.util.PageExporter
 import java.util.UUID
@@ -276,7 +277,7 @@ fun NotebookEditorScreen(
                         }
                         IconButton(onClick = { showPageSidebar = !showPageSidebar }) {
                             Icon(
-                                Icons.Default.ViewSidebar,
+                                Icons.AutoMirrored.Filled.ViewSidebar,
                                 contentDescription = "Danh sách trang",
                                 tint = if (showPageSidebar) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -343,7 +344,7 @@ fun NotebookEditorScreen(
                     },
                     onUpdatePage = { transform -> updateCurrentPage(transform = transform) }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                HorizontalDivider(color = LocalCulturalPalette.current.goldHairline)
             }
         }
     ) { innerPadding ->
@@ -351,7 +352,7 @@ fun NotebookEditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
+                .background(LocalCulturalPalette.current.deskBackground)
         ) {
             // Left Page Navigation Sidebar (like Word Navigation Pane / GoodNotes)
             if (showPageSidebar) {
@@ -653,7 +654,7 @@ private fun WordAndCalligraphyRibbon(
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Bài mẫu", fontSize = 12.sp)
                 }
